@@ -1,6 +1,6 @@
 # 08 — 分阶段路线图与执行清单
 
-原则：用户定大方向，AI 填细节按交付驱动迭代；优先成熟技术、小步简单更新、每步自测后再交付。不把未验证的新技术（Mover、GAS、UE6 Verse）混入主链路。设计目标以 `00_MASTER_PLAN.md` 的 2026-12-30 定版修订为准。
+原则：Joshua 定大方向并做最终验收，Aubrey Watson 与 Muse 共同开发、互相 review，按交付驱动迭代；优先成熟技术、小步简单更新、每步自测后再交付。不把未验证的新技术（Mover、GAS、UE6 Verse）混入主链路。设计目标以 `00_MASTER_PLAN.md` 的 2026-12-30 定版修订为准。
 
 ## 前置准备状态（2026-12-27 更新）
 - [x] 调研完成，独立目录 `C:\project\engine\greyline` 建立并初始化 Git + LFS。
@@ -12,9 +12,10 @@
 - [x] UE 启动死锁根因已定位并修复（域 SRP 证书吊销联网查询 → 用户级注册表修复 + `tools/invoke_ue.ps1` 零注入计划任务启动）。
 
 ## 实际进度补记（2026-12-30 对齐审计）
-- M0 已完成（见下）。M1–M3 的内容量已被二期大版本整体越过：枪械扩到 21 把、配件 33 件 5 槽、6 名干员双技能、5 类撤离、空投/加密破译/门禁钥匙房/机密与绝密难度/特勤处/14 种大红、桌面测试台；2026-12-28 PIE 全流程 12/12 通过，C++ 核心测试 8 个。验收口径见根目录 `验收与使用说明.md` 与 `docs/phase2_contract.md`。
+- M0 已完成（见下）。M1–M3 的内容量已被二期大版本整体越过：枪械扩到 21 把、配件 33 件 5 槽、6 名干员双技能、5 类 6 点撤离（`data/extraction_points.csv` 共 6 点）、空投/加密破译/门禁钥匙房/机密与绝密难度/特勤处/14 种大红、桌面测试台；2026-12-28 PIE 全流程 12/12 通过，C++ 核心测试 8 个。验收口径见根目录 `验收与使用说明.md` 与 `docs/phase2_contract.md`。
 - M10 底座已启动：UI 子系统（`Source/Greyline/UI/`）、VisualRegistry、AnchorActor、样板间地图 `L_BeautyCorner.umap` 已存在。
-- 尚未落地：网络复制（代码中 `HasAuthority` 仅 2 处，现为纯单机运行）、正式美术资产（地图与人物模型仍为占位级）、Git 首次基线提交与远程仓库推送。
+- 尚未落地：网络复制（代码中 `HasAuthority` 仅 2 处，现为纯单机运行）、正式美术资产（地图与人物模型仍为占位级，属 N2 阶段欠账，不阻塞 N1 联机地基）。
+- Git 基线已完成（2026-12-30）：首次基线提交 `2feb759` 已推送私有远程仓库 `shxlsp/greyline` 的 `main`；`Config/DefaultEngine.ini` 令牌已轮换后保留；reports 截图只入库最新验收图 `reports/v1_progress/m10_5_beauty_shots/` 共 6 张，其余截图由 `.gitignore` 忽略（本地文件保留）。
 - 目标定版（2026-12-30）：联机 PvPvE（初期 2–5 人、终局公网 30–60 人、独立服务器权威）、三角洲搜打撤玩法 × Apex 机动性与 UI、2064 灰潮世界观收敛、通用资源三层切分、Blender 建模与 3A 美术标准。原 M4“Listen Server”与 production_plan“纯单机 V1.0”口径作废。
 
 ## M0 — 工程初始化与编辑器直连（已完成 2026-12-27）
@@ -23,7 +24,7 @@
 3. [x] `tools/local_env.ps1`、`tools/build_ue.ps1`（走零注入计划任务）、`tools/invoke_ue.ps1`、`tools/start_editor_mcp.ps1` 全部就绪。
 4. [x] `tools/ue_mcp.py` 成功握手并可截取编辑器视口。
 5. [x] MCP ini 按真实源码写入。
-- [ ] 本地 Git 首次基线提交并推送私有远程仓库（Git LFS）：待处理 `Config/DefaultEngine.ini` 令牌字段与提交范围（reports 截图是否入库）后执行。
+- [x] 本地 Git 首次基线提交并推送私有远程仓库（Git LFS）：基线提交 `2feb759` 已推送 `shxlsp/greyline` 的 `main`（2026-12-30）；`Config/DefaultEngine.ini` 令牌已轮换，reports 截图只入库最新验收图 `reports/v1_progress/m10_5_beauty_shots/` 6 张。
 
 ## M1 — 枪感沙盒与盲测拍板（内容已越过，盲测欠账待补）
 - 靶场、第一人称视模、ADS、程序化后坐力、换弹计时等已在二期实现并有自动化覆盖。
