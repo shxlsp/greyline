@@ -8,6 +8,7 @@
 
 #include "Components/StaticMeshComponent.h"
 #include "Components/SceneComponent.h"
+#include "Camera/CameraComponent.h"
 #include "Components/PointLightComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/DataTable.h"
@@ -18,6 +19,8 @@
 #include "DrawDebugHelpers.h"
 #include "Misc/FileHelper.h"
 #include "Engine/Engine.h"
+#include "Net/UnrealNetwork.h"
+#include "GreylineModeRules.h"
 
 static UMaterialInterface* LoadMatSafe(const TCHAR* CustomPath, UMaterialInterface* Fallback)
 {
@@ -50,6 +53,9 @@ static bool LoadAmmoRowForCaliber(const FString& Caliber, const FString& Preferr
 AGreylineWeapon::AGreylineWeapon()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(false); // 挂在角色相机下随角色复制，不单独复制移动
+	SetNetUpdateFrequency(20.f);
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("WeaponRoot"));
 
 	PosePivot = CreateDefaultSubobject<USceneComponent>(TEXT("PosePivot"));
@@ -93,6 +99,39 @@ AGreylineWeapon::AGreylineWeapon()
 void AGreylineWeapon::BeginPlay()
 {
 	Super::BeginPlay();
+	if (!HasAuthority() && !WeaponId.IsEmpty() && GunParts.Num() == 0) OnRep_WeaponId();
+}
+
+void AGreylineWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineWeapon, WeaponId);
+	DOREPLIFETIME(AGreylineWeapon, ReplicatedAmmoId);
+	DOREPLIFETIME(AGreylineWeapon, AmmoInMag);
+	DOREPLIFETIME(AGreylineWeapon, ReserveAmmo);
+	DOREPLIFETIME(AGreylineWeapon, FireMode);
+	DOREPLIFETIME(AGreylineWeapon, AttachedIds);
+}
+
+void AGreylineWeapon::OnRep_WeaponId()
+{
+	if (WeaponId.IsEmpty()) return;
+	AGreylineCharacter* OC = Cast<AGreylineCharacter>(GetOwner());
+	USceneComponent* AttachTo = OC ? Cast<USceneComponent>(OC->GetFirstPersonCamera()) : nullptr;
+	const int32 SavedMag = AmmoInMag;
+	InitWeapon(WeaponId, ReplicatedAmmoId, AttachTo, false);
+	AmmoInMag = SavedMag;
+	if (AttachedIds.Num() > 0) ApplyAttachments(AttachedIds);
+}
+
+void AGreylineWeapon::OnRep_AmmoId()
+{
+	if (!ReplicatedAmmoId.IsEmpty()) SetAmmoType(ReplicatedAmmoId);
+}
+
+void AGreylineWeapon::OnRep_AttachedIds()
+{
+	if (!WeaponId.IsEmpty()) ApplyAttachments(AttachedIds);
 }
 
 void AGreylineWeapon::InitWeapon(const FString& InWeaponId, const FString& InAmmoId, USceneComponent* AttachTo, bool bInIsPistol)
@@ -129,6 +168,7 @@ void AGreylineWeapon::InitWeapon(const FString& InWeaponId, const FString& InAmm
 		Ammo.base_damage = 28.f;
 		Ammo.caliber = Row.caliber;
 	}
+	ReplicatedAmmoId = Ammo.ammo_id;
 
 	UMaterialInterface* Basic = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	MatGunMetal = LoadMatSafe(TEXT("/Game/Materials/M_GunMetal.M_GunMetal"), Basic);
@@ -351,7 +391,7 @@ void AGreylineWeapon::SetAmmoType(const FString& InAmmoId)
 {
 	if (InAmmoId.IsEmpty()) return;
 	FGreylineAmmoRow NewAmmo;
-	if (LoadAmmoRowForCaliber(Row.caliber, InAmmoId, NewAmmo)) Ammo = NewAmmo;
+	if (LoadAmmoRowForCaliber(Row.caliber, InAmmoId, NewAmmo)) { Ammo = NewAmmo; ReplicatedAmmoId = Ammo.ammo_id; }
 }
 
 void AGreylineWeapon::ApplyAttachments(const TArray<FString>& InAttachIds)
@@ -544,6 +584,7 @@ void AGreylineWeapon::StartReload()
 
 void AGreylineWeapon::PerformReloadFinish()
 {
+	if (!HasAuthority()) return; // 客户端只播动作，弹药由服务端结算后复制校正
 	bool bWasEmpty = (AmmoInMag <= 0);
 	int32 MaxCap = Row.mag_size + (bWasEmpty ? 0 : 1);
 	// 弹匣从 0 起重新压满到 mag_size；若战术换弹且旧膛内弹仍保留，枪内总弹量 +1
@@ -702,30 +743,59 @@ void AGreylineWeapon::ApplyPose(float DeltaTime)
 
 void AGreylineWeapon::ExecuteSingleShot(AGreylineCharacter* OwnerChar)
 {
-	if (AmmoInMag <= 0)
+	// 拥有者客户端：只做预表现（后坐力/火光/枪声/本地弹匣预测），命中与伤害由服务端结算。
+	if (!HasAuthority())
 	{
-		// 空仓 click 后尝试自动换弹（三角洲常见习惯）
-		USoundBase* DrySnd = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/S_DryFire.S_DryFire"));
-		if (DrySnd) UGameplayStatics::PlaySoundAtLocation(this, DrySnd, GetActorLocation(), 0.7f, 1.f);
-		if (ReserveAmmo > 0) StartReload();
+		if (!OwnerChar || !OwnerChar->IsLocallyControlled()) return;
+		if (AmmoInMag <= 0)
+		{
+			USoundBase* DrySnd = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/S_DryFire.S_DryFire"));
+			if (DrySnd) UGameplayStatics::PlaySoundAtLocation(this, DrySnd, GetActorLocation(), 0.7f, 1.f);
+			if (ReserveAmmo > 0) OwnerChar->ServerStartReload();
+			return;
+		}
+		FVector CamLoc, CamDir;
+		OwnerChar->GetAimViewPoint(CamLoc, CamDir);
+		AmmoInMag = FMath::Max(0, AmmoInMag - 1); // 本地预测，服务端复制值到达后校正
+		OwnerChar->ServerFireShot(CamLoc, CamDir);
+		PlayShotPresentation(OwnerChar, false, false);
 		return;
 	}
+	FVector CamLoc, CamDir;
+	if (OwnerChar) OwnerChar->GetAimViewPoint(CamLoc, CamDir);
+	else { CamLoc = GetActorLocation(); CamDir = GetActorForwardVector(); }
+	ServerExecuteShot(OwnerChar, CamLoc, CamDir);
+}
 
-	// 扣一发，膛内逻辑跟随弹匣计数简化：弹匣容量内扣除；空仓时膛内标记清零
+bool AGreylineWeapon::ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVector& InOrigin, const FVector& InDirection)
+{
+	if (!HasAuthority() || !OwnerChar || OwnerChar->IsDead()) return false;
+	if (bReloading) return false;
+	const double NowSec = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0;
+	if (!GreylineModeRules::IsShotTimingValid(NowSec, LastServerShotTimeSec, (float)Row.rpm)) return false;
+	if (AmmoInMag <= 0)
+	{
+		if (ReserveAmmo > 0) StartReload();
+		return false;
+	}
+	LastServerShotTimeSec = NowSec;
 	AmmoInMag = FMath::Max(0, AmmoInMag - 1);
 	bHasChamberedRound = (AmmoInMag > 0);
 	ShotCounter++;
 	ShotsFired++;
 
-	FGunfeelPreset Preset = GetActivePreset();
+	// 校验客户端上报射线起点必须在射手头部附近，防隔墙/瞬移射线
+	FVector HeadLoc = OwnerChar->GetActorLocation() + FVector(0.f, 0.f, 64.f);
+	FVector CamLoc = (FVector::Dist(InOrigin, HeadLoc) <= 250.f) ? InOrigin : HeadLoc;
+	FVector CamDir = InDirection.GetSafeNormal();
+	if (CamDir.IsNearlyZero()) CamDir = OwnerChar->GetActorForwardVector();
 
-	// 12g 霰弹：一次击发 8 颗独立弹丸，单颗伤害倍率 0.16，散布放大 ×1.8，单发只消耗 1 发弹匣
 	const bool bShotgun = (Row.caliber == TEXT("12g"));
 	const int32 PelletCount = bShotgun ? 8 : 1;
 	const float PelletDmgMult = bShotgun ? 0.16f : 1.f;
 	const float SpreadMult = bShotgun ? 1.8f : 1.f;
 
-	// 1. 计算散布（锥角）：基础腰射/开镜插值 × 移动/蹲姿修正 + 连续射击 bloom
+	FGunfeelPreset Preset = GetActivePreset();
 	float BaseSpread = FMath::Lerp(Row.hip_spread_deg, Row.ads_spread_deg, ADSAlpha) * Preset.BloomMult;
 	if (bMovingFast) BaseSpread *= FMath::Lerp(1.45f, 1.15f, ADSAlpha);
 	if (bCrouched) BaseSpread *= 0.78f;
@@ -733,26 +803,18 @@ void AGreylineWeapon::ExecuteSingleShot(AGreylineCharacter* OwnerChar)
 	BaseSpread *= SpreadMult;
 	float TotalSpreadDeg = BaseSpread + CurrentBloomDeg;
 
-	// 2. 弹道射线（相机光心为起点，命中判定只在服务器执行）
-	FVector CamLoc, CamDir;
-	if (OwnerChar) OwnerChar->GetAimViewPoint(CamLoc, CamDir);
-	else { CamLoc = GetActorLocation(); CamDir = GetActorForwardVector(); }
-
 	FRotationMatrix FullMat(CamDir.Rotation());
 	FVector RightVec = FullMat.GetScaledAxis(EAxis::Y);
 	FVector UpVec = FullMat.GetScaledAxis(EAxis::Z);
-
-	const float TraceRangeCm = 25000.f; // 250m
+	const float TraceRangeCm = 25000.f;
 	FCollisionQueryParams Params(SCENE_QUERY_STAT(GreylineBullet), true);
-	if (OwnerChar) Params.AddIgnoredActor(OwnerChar);
+	Params.AddIgnoredActor(OwnerChar);
 	Params.AddIgnoredActor(this);
 
 	bool bDidHitTarget = false;
 	bool bHead = false;
 	bool bKilled = false;
-	float KillTtk = -1.f;
 	TSet<AActor*> KilledThisShot;
-
 	FGreylineAmmoRow PelletAmmo = Ammo;
 	PelletAmmo.base_damage *= PelletDmgMult;
 
@@ -761,57 +823,65 @@ void AGreylineWeapon::ExecuteSingleShot(AGreylineCharacter* OwnerChar)
 		float AngleRad = FMath::DegreesToRadians(TotalSpreadDeg) * FMath::Sqrt(FMath::FRand());
 		float Phi = FMath::FRandRange(0.f, 2.f * PI);
 		FVector ShotDir = (CamDir + RightVec * FMath::Cos(Phi) * FMath::Tan(AngleRad) + UpVec * FMath::Sin(Phi) * FMath::Tan(AngleRad)).GetSafeNormal();
-
 		FHitResult Hit;
 		bool bBlocked = GetWorld() && GetWorld()->LineTraceSingleByChannel(Hit, CamLoc, CamLoc + ShotDir * TraceRangeCm, ECC_Visibility, Params);
 		FVector ImpactPoint = bBlocked ? Hit.ImpactPoint : (CamLoc + ShotDir * TraceRangeCm);
 		AActor* HitActor = bBlocked ? Hit.GetActor() : nullptr;
-
-		// 同一目标被前一颗弹丸击杀后，剩余弹丸不再鞭尸计伤害
 		if (HitActor && KilledThisShot.Contains(HitActor)) continue;
-
-		if (HasAuthority() && bBlocked)
+		if (bBlocked)
 		{
+			auto ZoneFromHit = [&]() -> FName
+			{
+				if (Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Head"))) return TEXT("Head");
+				if (Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Limb"))) return TEXT("Limb");
+				return TEXT("Torso");
+			};
 			if (AGreylineTargetDummy* Dummy = Cast<AGreylineTargetDummy>(HitActor))
 			{
-				FName Tag = TEXT("Torso");
-				if (Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Head"))) Tag = TEXT("Head");
-				else if (Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Limb"))) Tag = TEXT("Limb");
-
+				FName Tag = ZoneFromHit();
 				float ZoneMult = (Tag == TEXT("Head")) ? 2.2f : ((Tag == TEXT("Limb")) ? 0.65f : 1.0f);
-				bool bPelletHead = (Tag == TEXT("Head"));
-
-				// 射程外伤害衰减（最优射程外线性降至 70%）
 				float DistCm = FVector::Dist(CamLoc, ImpactPoint);
 				float OptCm = Row.optimal_range_m * 100.f;
 				float FalloffMult = 1.f;
 				if (DistCm > OptCm) FalloffMult = 1.f - 0.3f * FMath::Clamp((DistCm - OptCm) / (OptCm * 1.2f), 0.f, 1.f);
-
 				float FinalDmg = PelletAmmo.base_damage * ZoneMult * FalloffMult;
 				bool bPelletKilled = false;
 				float PelletTtk = Dummy->ApplyBulletDamage(FinalDmg, bPelletKilled);
 				bDidHitTarget = true;
-				bHead |= bPelletHead;
-				if (bPelletKilled) { bKilled = true; KillTtk = PelletTtk; KilledThisShot.Add(Dummy); }
-				if (OwnerChar) OwnerChar->RecordTargetDamage(FinalDmg, bPelletHead, bPelletKilled, PelletTtk);
+				bHead |= (Tag == TEXT("Head"));
+				if (bPelletKilled) { bKilled = true; KilledThisShot.Add(Dummy); }
+				OwnerChar->RecordTargetDamage(FinalDmg, Tag == TEXT("Head"), bPelletKilled, PelletTtk);
 			}
-			if (AGreylineEnemyAI* Enemy = Cast<AGreylineEnemyAI>(HitActor))
+			else if (AGreylineEnemyAI* Enemy = Cast<AGreylineEnemyAI>(HitActor))
 			{
 				if (Enemy->IsDeadFlag()) continue;
-				FName Tag = TEXT("Torso");
-				if (Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Head"))) Tag = TEXT("Head");
-				else if (Hit.GetComponent() && Hit.GetComponent()->ComponentHasTag(TEXT("Limb"))) Tag = TEXT("Limb");
+				FName Tag = ZoneFromHit();
 				float DistCm = FVector::Dist(CamLoc, ImpactPoint);
 				FGreylineHitOutcome Out = Enemy->ReceivePlayerBullet(PelletAmmo, Tag, DistCm, Row.optimal_range_m * 100.f, OwnerChar);
 				if (Out.DamageDealt > 0.f) bDidHitTarget = true;
 				bHead |= Out.bHead;
-				if (Out.bKilled) { bKilled = true; KillTtk = Out.KillTtkSec; KilledThisShot.Add(Enemy); }
-				if (OwnerChar) OwnerChar->RecordTargetDamage(Out.DamageDealt, Out.bHead, Out.bKilled, Out.KillTtkSec);
+				if (Out.bKilled) { bKilled = true; KilledThisShot.Add(Enemy); }
+				OwnerChar->RecordTargetDamage(Out.DamageDealt, Out.bHead, Out.bKilled, Out.KillTtkSec);
+			}
+			else if (AGreylineCharacter* Victim = Cast<AGreylineCharacter>(HitActor))
+			{
+				// PvP：命中其他玩家，部位按命中高度判定
+				if (Victim == OwnerChar || Victim->IsDead()) continue;
+				float RelZ = ImpactPoint.Z - Victim->GetActorLocation().Z;
+				FName Tag = (RelZ > 52.f) ? TEXT("Head") : ((RelZ < -28.f) ? TEXT("Limb") : TEXT("Torso"));
+				float DistCm = FVector::Dist(CamLoc, ImpactPoint);
+				const float HealthBefore = Victim->GetHealth();
+				Victim->ApplyIncomingBullet(PelletAmmo, Tag, DistCm, Row.optimal_range_m * 100.f, OwnerChar);
+				const float Dealt = FMath::Max(0.f, HealthBefore - Victim->GetHealth());
+				if (Dealt > 0.f) bDidHitTarget = true;
+				bHead |= (Tag == TEXT("Head"));
+				if (Victim->IsDead()) { bKilled = true; KilledThisShot.Add(Victim); }
+				OwnerChar->RecordTargetDamage(Dealt, Tag == TEXT("Head"), Victim->IsDead(), -1.f);
+				UE_LOG(LogTemp, Display, TEXT("[GreylineNet] PvP hit shooter=%s victim=%s zone=%s dmg=%.1f victimHP=%.1f"),
+					*OwnerChar->GetName(), *Victim->GetName(), *Tag.ToString(), Dealt, Victim->GetHealth());
 			}
 		}
-
-		// 视觉表现：曳光细线 + 弹着点标记（调试期可视化弹着分布）
-		if (GetWorld())
+		if (GetWorld() && GetNetMode() != NM_DedicatedServer)
 		{
 			FVector MuzzleLoc = MuzzlePoint ? MuzzlePoint->GetComponentLocation() : GetActorLocation();
 			DrawDebugLine(GetWorld(), MuzzleLoc, ImpactPoint, FColor(255, 205, 80), false, 0.05f, 0, 0.8f);
@@ -819,37 +889,47 @@ void AGreylineWeapon::ExecuteSingleShot(AGreylineCharacter* OwnerChar)
 		}
 	}
 
-	if (bDidHitTarget && GetWorld())
+	if (bDidHitTarget) { ShotsHit++; if (bHead) Headshots++; if (bKilled) Kills++; }
+	OwnerChar->ClientShotResult(bDidHitTarget, bKilled);
+	if (MuzzlePoint)
+	{
+		float HearRadius = (BaseCategory == TEXT("HG")) ? 4200.f : 9500.f;
+		if (bSilenced) HearRadius *= 0.35f;
+		AGreylineEnemyAI::NotifyGunshotSound(GetWorld(), MuzzlePoint->GetComponentLocation(), HearRadius, OwnerChar);
+	}
+	if (OwnerChar->IsLocallyControlled()) PlayShotPresentation(OwnerChar, bDidHitTarget, bKilled);
+	return true;
+}
+
+void AGreylineWeapon::PlayShotPresentation(AGreylineCharacter* OwnerChar, bool bHitTarget, bool bKilledTarget)
+{
+	if (GetNetMode() == NM_DedicatedServer) return;
+	FGunfeelPreset Preset = GetActivePreset();
+	ShotCounter++;
+	ShotsFired++;
+	if (bHitTarget)
 	{
 		USoundBase* HitSnd = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/S_HitMarker.S_HitMarker"));
 		if (HitSnd) UGameplayStatics::PlaySound2D(this, HitSnd, 0.55f, 1.f);
-		if (bKilled)
+		if (bKilledTarget)
 		{
 			USoundBase* KillSnd = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/S_KillConfirm.S_KillConfirm"));
 			if (KillSnd) UGameplayStatics::PlaySound2D(this, KillSnd, 0.85f, 1.f);
 		}
 	}
-	if (bDidHitTarget) { ShotsHit++; if (bHead) Headshots++; if (bKilled) Kills++; }
-
-	// 4. 后坐力与枪口表现（预设 A/B 缩放）
 	float VerticalKick = Row.recoil_pitch * Preset.RecoilPitchMult;
-	// 三角洲典型弹道：前 4 发垂直起跳，随后 S 形横向漂移叠加随机偏航
 	float SwayPhase = (ShotCounter % 12) / 12.f * 2.f * PI;
 	float HorizBase = Row.recoil_yaw * (0.45f * FMath::Sin(SwayPhase) + FMath::FRandRange(-0.45f, 0.45f));
 	PendingKickPitch += VerticalKick * FMath::FRandRange(0.88f, 1.12f) * FMath::Lerp(1.f, 0.85f, ADSAlpha);
 	PendingKickYaw += HorizBase * Preset.RecoilYawMult * FMath::Lerp(1.f, 0.8f, ADSAlpha);
-
 	GunKickBack = FMath::Min(4.2f, GunKickBack + 1.35f * Preset.PosKickMult);
 	GunKickPitch = FMath::Min(7.5f, GunKickPitch + 1.8f * Preset.PosKickMult);
 	CurrentBloomDeg = FMath::Min(2.4f, CurrentBloomDeg + 0.26f * Preset.BloomMult);
 	BoltOffset = 2.8f;
 	MuzzleFlashTimer = 0.04f;
-	// 消音器：枪口火光更弱、传播半径更小；音效降调降音量（不改磁盘音频）
 	const bool bSil = bSilenced;
 	FlashLight->SetIntensity(bSil ? 2200.f : 6500.f);
 	FlashLight->SetAttenuationRadius(bSil ? 120.f : 260.f);
-
-	// 5. 枪声音效（按枪型/类别区分，音高微随机防单调）并惊动附近 AI
 	FString SoundAssetPath = TEXT("/Game/Audio/S_AR556.S_AR556");
 	if (WeaponId == TEXT("W_SMG9")) SoundAssetPath = TEXT("/Game/Audio/S_SMG9.S_SMG9");
 	else if (WeaponId == TEXT("W_VECTOR")) SoundAssetPath = TEXT("/Game/Audio/S_VECTOR.S_VECTOR");
@@ -864,13 +944,7 @@ void AGreylineWeapon::ExecuteSingleShot(AGreylineCharacter* OwnerChar)
 	{
 		UGameplayStatics::PlaySoundAtLocation(this, FireSnd, MuzzlePoint->GetComponentLocation(), SndVolume, SndPitch, 0.f);
 	}
-	if (MuzzlePoint)
-	{
-		// 修复 WO-1000：所有手枪（P92/G18/Deagle）共用紧凑枪声半径；消音器衰减至 35%
-		float HearRadius = (BaseCategory == TEXT("HG")) ? 4200.f : 9500.f;
-		if (bSil) HearRadius *= 0.35f;
-		AGreylineEnemyAI::NotifyGunshotSound(GetWorld(), MuzzlePoint->GetComponentLocation(), HearRadius, OwnerChar);
-	}
+	(void)OwnerChar;
 }
 
 float AGreylineWeapon::ConsumePendingKickPitch() { float V = PendingKickPitch; PendingKickPitch = 0.f; return V; }

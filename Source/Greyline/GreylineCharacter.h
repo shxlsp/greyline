@@ -7,6 +7,7 @@
 
 class AGreylineWeapon;
 class AGreylineLootContainer;
+class AGreylineSwitch;
 class AGreylineEnemyAI;
 class UCameraComponent;
 class UInputAction;
@@ -25,6 +26,22 @@ public:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
+
+	// ---- 联机 RPC（客户端请求 -> 服务端判定；结果经复制属性/Client RPC 回报）----
+	UFUNCTION(Server, Reliable) void ServerFireShot(FVector Origin, FVector Direction);
+	UFUNCTION(Server, Reliable) void ServerStartReload();
+	UFUNCTION(Server, Reliable) void ServerToggleFireMode();
+	UFUNCTION(Server, Reliable) void ServerEquipWeaponSlot(int32 SlotIndex);
+	UFUNCTION(Server, Reliable) void ServerTakeLootItem(AGreylineLootContainer* Container, int32 Index);
+	UFUNCTION(Server, Reliable) void ServerTakeAllLoot(AGreylineLootContainer* Container);
+	UFUNCTION(Server, Reliable) void ServerDropBagItem(const FString& UidStr);
+	UFUNCTION(Server, Reliable) void ServerActivateSwitch(AGreylineSwitch* Switch);
+	UFUNCTION(Client, Unreliable) void ClientShotResult(bool bHit, bool bKilled);
+	UFUNCTION(Client, Reliable) void ClientRaidEnded(const FString& Reason, const FString& Title);
+	// 仅当服务端以 -GreylineNetSelfTest 启动时生效的自动化验证钩子，正常对局拒绝
+	UFUNCTION(Server, Reliable) void ServerNetTestTeleport(FVector Location);
+	UFUNCTION() void OnRep_CurrentWeapon();
 
 	UCameraComponent* GetFirstPersonCamera() const { return FirstPersonCamera; }
 	void GetAimViewPoint(FVector& OutLoc, FVector& OutDir) const;
@@ -211,19 +228,19 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Greyline|Test")
 	void DebugOpenLootModalFirst();
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") float Health = 100.f;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") float MaxHealth = 100.f;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") bool bIsBleeding = false;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") float Health = 100.f;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") float MaxHealth = 100.f;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") bool bIsBleeding = false;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") bool bSandboxInfiniteAmmo = false;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") bool bInLobbyPreRaid = false;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") int32 GrenadeCount = 2;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") int32 GrenadeCount = 2;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") float FlashScreenTimer = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") float ExplosionScreenShake = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") float DamageFlashTimer = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") float LastDamageDirYaw = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") float BoostTimer = 0.f;
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") float ReconPulseTimer = 0.f;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") bool bIsSliding = false;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") bool bIsSliding = false;
 
 	// 快捷提示（换弹种 / 缺钥匙等，HUD 倒计时绘制）
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") FString QuickHintText;
@@ -237,9 +254,9 @@ public:
 	// 已搜刮容器计数（新手任务目标用）
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") int32 LootContainersSearchedCount = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") FBagGrid MainBag;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") FBagGrid RigBag;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") FBagGrid SafeBag;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") FBagGrid MainBag;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") FBagGrid RigBag;
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") FBagGrid SafeBag;
 
 	// 16 条阵亡伤害溯源环形缓冲（WO-1000，供 Apex 风格 KIA 伤害明细卡）
 	UPROPERTY(BlueprintReadOnly, Category="Greyline") TArray<FGreylineDamageLogEntry> DamageLog;
@@ -262,9 +279,9 @@ public:
 	float LastKillTTK = -1.f;
 	float LastDamageDealt = 0.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") TArray<AGreylineWeapon*> Weapons;
-	UPROPERTY(BlueprintReadOnly, Category="Greyline") AGreylineWeapon* CurrentWeapon = nullptr;
-	FString OperatorId = TEXT("OP_ASSAULT");
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline") TArray<AGreylineWeapon*> Weapons;
+	UPROPERTY(ReplicatedUsing = OnRep_CurrentWeapon, BlueprintReadOnly, Category="Greyline") AGreylineWeapon* CurrentWeapon = nullptr;
+	UPROPERTY(Replicated) FString OperatorId = TEXT("OP_ASSAULT");
 	FString VestArmorId;
 	FString HelmetArmorId;
 
@@ -285,13 +302,13 @@ private:
 	float HitMarkerTimer = 0.f;
 	bool bHitMarkerKill = false;
 	bool bMovingTargetsEnabled = true;
-	bool bDead = false;
-	bool bHasVest = false;
-	bool bHasHelmet = false;
+	UPROPERTY(Replicated) bool bDead = false;
+	UPROPERTY(Replicated) bool bHasVest = false;
+	UPROPERTY(Replicated) bool bHasHelmet = false;
 	FGreylineArmorRow VestRow;
 	FGreylineArmorRow HelmetRow;
-	float VestDur = 0.f;
-	float HelmetDur = 0.f;
+	UPROPERTY(Replicated) float VestDur = 0.f;
+	UPROPERTY(Replicated) float HelmetDur = 0.f;
 
 	float Skill1Cd = 0.f;
 	float Skill2Cd = 0.f;
@@ -306,6 +323,9 @@ private:
 	bool MobilityTestAfterJumpSliding = false;
 	float MobilityTestJumpStartZ = 0.f;
 	void TickMobilityTest(float DeltaTime);
+	void TickNetSelfTest(float DeltaTime);
+	float NetSelfTestElapsed = -1.f;
+	int32 NetSelfTestStep = 0;
 	float BleedTickAccum = 0.f;
 	float SearchTimer = 0.f;
 

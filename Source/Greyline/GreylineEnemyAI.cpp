@@ -17,10 +17,14 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "DrawDebugHelpers.h"
+#include "Net/UnrealNetwork.h"
 
 AGreylineEnemyAI::AGreylineEnemyAI()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(true); // AI 只在服务端思考，位置/血量复制
+	SetNetUpdateFrequency(30.f);
 	GetCapsuleComponent()->InitCapsuleSize(32.f, 90.f);
 	// 胶囊负责移动碰撞，Visibility 放行给头/胸/四肢细分碰撞盒以便精确打头
 	GetCapsuleComponent()->SetCollisionEnabled(ECollisionEnabled::QueryOnly);
@@ -590,7 +594,7 @@ void AGreylineEnemyAI::FireOneRoundAt(AGreylineCharacter* P)
 FGreylineHitOutcome AGreylineEnemyAI::ReceivePlayerBullet(const FGreylineAmmoRow& InAmmo, const FName& Zone, float DistCm, float InOptRangeCm, AGreylineCharacter* Player)
 {
 	FGreylineHitOutcome Out;
-	if (bIsDead) return Out;
+	if (!HasAuthority() || bIsDead) return Out;
 
 	const FGreylineArmorRow* UseArmor = nullptr;
 	float* DurPtr = nullptr;
@@ -630,7 +634,7 @@ FGreylineHitOutcome AGreylineEnemyAI::ReceivePlayerBullet(const FGreylineAmmoRow
 
 void AGreylineEnemyAI::ApplyExplosionDamage(float Dmg, AActor* InInstigator)
 {
-	if (bIsDead) return;
+	if (!HasAuthority() || bIsDead) return;
 	if (FirstHitTime < 0.f) FirstHitTime = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.f;
 	Health -= Dmg;
 	bAlerted = true;
@@ -759,10 +763,29 @@ void AGreylineEnemyAI::Tick(float DeltaTime)
 		}
 	}
 
-	AGreylineCharacter* P = Cast<AGreylineCharacter>(UGameplayStatics::GetPlayerCharacter(GetWorld(), 0));
+	if (!HasAuthority()) return; // AI 思考只在服务端，多人锁定最近存活玩家
+	AGreylineCharacter* P = nullptr;
+	{
+		float BestD = 1e18f;
+		for (TActorIterator<AGreylineCharacter> It(GetWorld()); It; ++It)
+		{
+			if (It->IsDead()) continue;
+			const float D = FVector::Dist(GetActorLocation(), It->GetActorLocation());
+			if (D < BestD) { BestD = D; P = *It; }
+		}
+	}
 	// 大厅高空观察位与靶场中 AI 不主动索敌（玩家开枪才会引起注意）
 	if (P && (P->bInLobbyPreRaid || P->bSandboxInfiniteAmmo)) bHasLOS = false;
 	else UpdatePerception(DeltaTime, P);
 
 	UpdateCombatMovement(DeltaTime, P);
+}
+
+void AGreylineEnemyAI::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineEnemyAI, bIsDead);
+	DOREPLIFETIME(AGreylineEnemyAI, Health);
+	DOREPLIFETIME(AGreylineEnemyAI, MaxHealth);
+	DOREPLIFETIME(AGreylineEnemyAI, StateLabel);
 }

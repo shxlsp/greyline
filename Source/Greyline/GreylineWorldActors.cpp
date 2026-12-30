@@ -23,6 +23,10 @@
 #include "Serialization/JsonSerializer.h"
 #include "Serialization/JsonWriter.h"
 #include "Policies/CondensedJsonPrintPolicy.h"
+#include "Net/UnrealNetwork.h"
+#include "GreylineModeRules.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 static UStaticMesh* GetCubeMeshGL()
 {
@@ -55,6 +59,8 @@ static void MakeWorldMesh(UStaticMeshComponent* C, UStaticMesh* M, UMaterialInte
 AGreylineLootContainer::AGreylineLootContainer()
 {
 	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;
+	SetReplicateMovement(false);
 	RootComp = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(RootComp);
 
@@ -77,7 +83,7 @@ AGreylineLootContainer::AGreylineLootContainer()
 void AGreylineLootContainer::BeginPlay()
 {
 	Super::BeginPlay();
-	if (!bItemsPopulated) PopulateLoot();
+	if (HasAuthority() && !bItemsPopulated) PopulateLoot(); // 物资只在服务端生成并复制
 	BuildExtraCrateParts();
 }
 
@@ -198,6 +204,7 @@ void AGreylineLootContainer::BuildExtraCrateParts()
 
 void AGreylineLootContainer::ConfigureLoot(const FString& Title, const FString& TableId, int32 Tier)
 {
+	if (!HasAuthority()) return;
 	ContainerTitle = Title;
 	LootTableId = TableId;
 	LootTier = FMath::Clamp(Tier, 1, 3);
@@ -230,6 +237,7 @@ void AGreylineLootContainer::MergeStackableItems()
 
 void AGreylineLootContainer::PopulateLoot()
 {
+	if (!HasAuthority()) return;
 	Items.Reset();
 	TArray<FInventoryItem> Rolled = GreylineData::RollLootTable(LootTableId);
 	Items.Append(Rolled);
@@ -245,7 +253,10 @@ void AGreylineLootContainer::PopulateLoot()
 
 int32 AGreylineLootContainer::TakeItemToPlayer(AGreylineCharacter* Player, int32 Index)
 {
-	if (!Player || !Items.IsValidIndex(Index)) return 0;
+	// 拾取只在服务端转移：校验距离/存活/格内有物，转移后立即扣减，防重复拾取
+	if (!HasAuthority() || !Player || !Items.IsValidIndex(Index)) return 0;
+	const float Dist = FVector::Dist(Player->GetActorLocation(), GetActorLocation());
+	if (!GreylineModeRules::CanTakeLoot(Player->IsDead(), Dist, 600.f, Items[Index].Stack)) return 0;
 	FInventoryItem Copy = Items[Index];
 	Copy.Uid = FGuid::NewGuid();
 	int32 Added = Player->AddItemToBags(Copy, true);
@@ -258,7 +269,7 @@ int32 AGreylineLootContainer::TakeItemToPlayer(AGreylineCharacter* Player, int32
 
 int32 AGreylineLootContainer::TakeAllToPlayer(AGreylineCharacter* Player)
 {
-	if (!Player) return 0;
+	if (!HasAuthority() || !Player) return 0;
 	int32 Total = 0;
 	for (int32 i = Items.Num() - 1; i >= 0; --i)
 	{
@@ -270,6 +281,7 @@ int32 AGreylineLootContainer::TakeAllToPlayer(AGreylineCharacter* Player)
 
 void AGreylineLootContainer::AddDeathLootItems(const TArray<FInventoryItem>& NewItems, bool bRebuildVisual)
 {
+	if (!HasAuthority()) return;
 	Items.Reset();
 	Items.Append(NewItems);
 	bItemsPopulated = true;
@@ -318,6 +330,8 @@ FString AGreylineLootContainer::GetLootJson()
 AGreylineSwitch::AGreylineSwitch()
 {
 	PrimaryActorTick.bCanEverTick = false;
+	bReplicates = true;
+	SetReplicateMovement(false);
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 
 	CabinetComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Cabinet"));
@@ -337,6 +351,7 @@ AGreylineSwitch::AGreylineSwitch()
 bool AGreylineSwitch::ActivateSwitch(AActor* ByActor)
 {
 	(void)ByActor;
+	if (!HasAuthority()) return false;
 	if (bActivated) return false;
 	bActivated = true;
 
@@ -374,6 +389,8 @@ bool AGreylineSwitch::ActivateSwitch(AActor* ByActor)
 AGreylineExtractionPoint::AGreylineExtractionPoint()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(false);
 	RootComp = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	SetRootComponent(RootComp);
 
@@ -422,10 +439,15 @@ void AGreylineExtractionPoint::BeginPlay()
 {
 	Super::BeginPlay();
 	ConfigureFromCsv();
+	if (HasAuthority() && FParse::Param(FCommandLine::Get(), TEXT("GreylineNetSelfTest")))
+	{
+		ChannelDuration = FMath::Min(ChannelDuration, 2.f);
+	}
 }
 
 void AGreylineExtractionPoint::OpenSwitchWindow()
 {
+	if (!HasAuthority()) return;
 	FGreylineExtractRow R;
 	if (GreylineData::FindExtract(ExtractId, R)) WindowRemaining = (float)R.window_s;
 	else WindowRemaining = 120.f;
@@ -445,119 +467,79 @@ void AGreylineExtractionPoint::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	if (Kind.IsEmpty() || ChannelDuration <= 0.f) ConfigureFromCsv();
-
+	// 撤离判定只在服务端：逐名玩家独立读条，条件走模式规则层纯函数；客户端靠复制状态显示
+	if (!HasAuthority()) return;
 	if (Kind == TEXT("Switch") && bSwitchOpen)
 	{
 		WindowRemaining = FMath::Max(0.f, WindowRemaining - DeltaTime);
 	}
-
-	AGreylineCharacter* P = nullptr;
-	if (APlayerController* PC = GetWorld() ? GetWorld()->GetFirstPlayerController() : nullptr)
-	{
-		P = Cast<AGreylineCharacter>(PC->GetPawn());
-	}
-
 	UGreylineProfileSubsystem* Prof = nullptr;
-	if (UGameInstance* GI = GetWorld() ? GetWorld()->GetGameInstance() : nullptr) Prof = GI->GetSubsystem<UGreylineProfileSubsystem>();
+	if (UGameInstance* GI = GetWorld() ? GetGameInstance() : nullptr) Prof = GI->GetSubsystem<UGreylineProfileSubsystem>();
 
-	bool bOpenCondition = true;
-	if (Kind == TEXT("Switch")) bOpenCondition = (bSwitchOpen && WindowRemaining > 0.f);
-
-	bool bInside = IsPlayerInside(P) && P && !P->IsDead();
-	bool bConditionOk = bOpenCondition;
-	if (bConditionOk && Kind == TEXT("Weight") && P)
+	float BestRemaining = 0.f;
+	bool bAnyChanneling = false;
+	TArray<TWeakObjectPtr<AGreylineCharacter>> Finished;
+	for (TActorIterator<AGreylineCharacter> It(GetWorld()); It; ++It)
 	{
-		bConditionOk = (P->GetCarriedWeightKg() <= MaxWeightKg + 0.01f);
-	}
-	if (bConditionOk && Kind == TEXT("Paid") && P)
-	{
-		bConditionOk = (Prof && Prof->Credits >= FeeInRaid);
-	}
-	if (bConditionOk && Kind == TEXT("DropBackpack") && P)
-	{
-		bConditionOk = (P->MainBag.Items.Num() == 0);
-	}
-
-	if (!bOpenCondition)
-	{
-		CountdownRemaining = 0.f;
-		bCountdownActive = false;
-		StatusText = (Kind == TEXT("Switch")) ? TEXT("未开启（需前往行政楼拉闸开启120秒窗口）") : TEXT("未开启");
-		if (Kind == TEXT("Switch") && bSwitchOpen && WindowRemaining <= 0.f) StatusText = TEXT("撤离窗口已关闭");
-		return;
-	}
-
-	if (bInside && bConditionOk && !bTriggeredEnd)
-	{
-		if (CountdownRemaining <= 0.f)
+		AGreylineCharacter* P = *It;
+		TWeakObjectPtr<AGreylineCharacter> Key(P);
+		if (ExtractedPlayers.Contains(Key)) continue;
+		GreylineModeRules::FExtractionContext Ctx;
+		Ctx.Kind = Kind;
+		Ctx.bSwitchOpen = bSwitchOpen;
+		Ctx.WindowRemaining = WindowRemaining;
+		Ctx.CarriedWeightKg = P->GetCarriedWeightKg();
+		Ctx.MaxWeightKg = MaxWeightKg;
+		Ctx.Credits = Prof ? Prof->Credits : 0;
+		Ctx.FeeInRaid = FeeInRaid;
+		Ctx.bMainBagEmpty = (P->MainBag.Items.Num() == 0);
+		Ctx.bPlayerDead = P->IsDead();
+		if (IsPlayerInside(P) && GreylineModeRules::CanPlayerExtract(Ctx))
 		{
-			CountdownRemaining = ChannelDuration;
-			bCountdownActive = true;
+			float& Progress = ChannelProgressByPlayer.FindOrAdd(Key);
+			Progress += DeltaTime;
+			bAnyChanneling = true;
+			BestRemaining = FMath::Max(BestRemaining, ChannelDuration - Progress);
+			if (Progress >= ChannelDuration) Finished.Add(Key);
 		}
-		CountdownRemaining -= DeltaTime;
-		bCountdownActive = true;
-		StatusText = FString::Printf(TEXT("撤离读条中 %.1f 秒（请留在圈内）"), FMath::Max(0.f, CountdownRemaining));
-		if (CountdownRemaining <= 0.f)
+		else ChannelProgressByPlayer.Remove(Key);
+	}
+	for (const TWeakObjectPtr<AGreylineCharacter>& Key : Finished)
+	{
+		AGreylineCharacter* P = Key.Get();
+		ChannelProgressByPlayer.Remove(Key);
+		if (!P || ExtractedPlayers.Contains(Key)) continue;
+		ExtractedPlayers.Add(Key);
+		if (Kind == TEXT("Paid") && Prof)
 		{
-			// 付费撤离：读条满的瞬间扣费（读条期间不扣，防白嫖）
-			if (Kind == TEXT("Paid") && Prof && Prof->Credits < FeeInRaid)
-			{
-				CountdownRemaining = 0.f;
-				bCountdownActive = false;
-				StatusText = FString::Printf(TEXT("付费撤离：哈夫币不足（需 %d）"), FeeInRaid);
-				return;
-			}
-			bTriggeredEnd = true;
-			if (Kind == TEXT("Paid") && Prof)
-			{
-				Prof->Credits -= FeeInRaid;
-				Prof->SaveProfile();
-			}
-			if (AGreylineGameMode* GM = Cast<AGreylineGameMode>(UGameplayStatics::GetGameMode(this)))
-			{
-				GM->HandlePlayerExtracted(P, this);
-			}
+			Prof->Credits -= FeeInRaid;
+			Prof->SaveProfile();
+		}
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] extraction complete player=%s point=%s kind=%s"),
+			*P->GetName(), *GetName(), *Kind);
+		if (AGreylineGameMode* GM = Cast<AGreylineGameMode>(UGameplayStatics::GetGameMode(this)))
+		{
+			GM->HandlePlayerExtracted(P, this);
 		}
 	}
+	bCountdownActive = bAnyChanneling;
+	CountdownRemaining = bAnyChanneling ? FMath::Max(0.f, BestRemaining) : 0.f;
+	if (bAnyChanneling)
+		StatusText = FString::Printf(TEXT("撤离读条中 %.1f 秒（请留在圈内）"), CountdownRemaining);
+	else if (Kind == TEXT("Switch") && !bSwitchOpen)
+		StatusText = TEXT("未开启（需前往行政楼拉闸开启120秒窗口）");
+	else if (Kind == TEXT("Switch") && WindowRemaining <= 0.f)
+		StatusText = TEXT("撤离窗口已关闭");
+	else if (Kind == TEXT("Weight"))
+		StatusText = FString::Printf(TEXT("开放中 · 限重 %.0fkg（超重无法撤离）"), MaxWeightKg);
+	else if (Kind == TEXT("Switch"))
+		StatusText = FString::Printf(TEXT("窗口开启中 · 剩余 %d 秒"), FMath::CeilToInt(WindowRemaining));
+	else if (Kind == TEXT("Paid"))
+		StatusText = FString::Printf(TEXT("付费撤离 · 撤离扣费 %d 哈夫币"), FeeInRaid);
+	else if (Kind == TEXT("DropBackpack"))
+		StatusText = TEXT("丢包撤离 · 清空主背包后即可撤离");
 	else
-	{
-		CountdownRemaining = 0.f;
-		bCountdownActive = false;
-		if (Kind == TEXT("Weight"))
-		{
-			StatusText = FString::Printf(TEXT("开放中 · 限重 %.0fkg（超重无法撤离）"), MaxWeightKg);
-		}
-		else if (Kind == TEXT("Switch"))
-		{
-			StatusText = FString::Printf(TEXT("窗口开启中 · 剩余 %d 秒"), FMath::CeilToInt(WindowRemaining));
-		}
-		else if (Kind == TEXT("Paid"))
-		{
-			if (P && Prof && Prof->Credits < FeeInRaid)
-			{
-				StatusText = FString::Printf(TEXT("付费撤离：哈夫币不足（需 %d）"), FeeInRaid);
-			}
-			else
-			{
-				StatusText = FString::Printf(TEXT("付费撤离 · 撤离扣费 %d 哈夫币"), FeeInRaid);
-			}
-		}
-		else if (Kind == TEXT("DropBackpack"))
-		{
-			if (P && P->MainBag.Items.Num() > 0)
-			{
-				StatusText = TEXT("丢包撤离：需先清空主背包（Tab 打开丢弃或转移物品，胸挂保留）");
-			}
-			else
-			{
-				StatusText = TEXT("丢包撤离 · 清空主背包后即可撤离");
-			}
-		}
-		else
-		{
-			StatusText = TEXT("常驻开放 · 进入绿圈读条撤离");
-		}
-	}
+		StatusText = TEXT("常驻开放 · 进入绿圈读条撤离");
 }
 
 // ==================== 烟雾云 ====================
@@ -566,6 +548,7 @@ TSet<TWeakObjectPtr<AGreylineSmokeVolume>> AGreylineSmokeVolume::ActiveSet;
 
 AGreylineSmokeVolume::AGreylineSmokeVolume()
 {
+	bReplicates = true;
 	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
@@ -658,6 +641,7 @@ TArray<AGreylineSmokeVolume*> AGreylineSmokeVolume::GetActiveSmokes()
 
 AGreylineGrenade::AGreylineGrenade()
 {
+	bReplicates = true;
 	PrimaryActorTick.bCanEverTick = true;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 	BallComp = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Ball"));
@@ -792,6 +776,7 @@ void AGreylineGrenade::Detonate()
 
 AGreylineRaidState::AGreylineRaidState()
 {
+	bReplicates = true;
 	PrimaryActorTick.bCanEverTick = false;
 	RootComponent = CreateDefaultSubobject<USceneComponent>(TEXT("Root"));
 }
@@ -827,4 +812,51 @@ int32 AGreylineRaidState::GetRemainingKillFeedCount()
 {
 	PruneExpired();
 	return KillFeed.Num();
+}
+
+// ==================== 联机复制 ====================
+
+void AGreylineLootContainer::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineLootContainer, ContainerTitle);
+	DOREPLIFETIME(AGreylineLootContainer, bSearched);
+	DOREPLIFETIME(AGreylineLootContainer, bItemsPopulated);
+	DOREPLIFETIME(AGreylineLootContainer, Items);
+}
+
+void AGreylineSwitch::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineSwitch, bActivated);
+}
+
+void AGreylineExtractionPoint::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineExtractionPoint, DisplayName);
+	DOREPLIFETIME(AGreylineExtractionPoint, Kind);
+	DOREPLIFETIME(AGreylineExtractionPoint, bSwitchOpen);
+	DOREPLIFETIME(AGreylineExtractionPoint, WindowRemaining);
+	DOREPLIFETIME(AGreylineExtractionPoint, CountdownRemaining);
+	DOREPLIFETIME(AGreylineExtractionPoint, bCountdownActive);
+	DOREPLIFETIME(AGreylineExtractionPoint, StatusText);
+}
+
+void AGreylineRaidState::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineRaidState, RaidDurationSec);
+	DOREPLIFETIME(AGreylineRaidState, TimeRemainingSec);
+	DOREPLIFETIME(AGreylineRaidState, bRaidActive);
+	DOREPLIFETIME(AGreylineRaidState, bRaidEnded);
+	DOREPLIFETIME(AGreylineRaidState, RaidResult);
+	DOREPLIFETIME(AGreylineRaidState, KillsByPlayer);
+	DOREPLIFETIME(AGreylineRaidState, AILeftAlive);
+	DOREPLIFETIME(AGreylineRaidState, LastExtractName);
+	DOREPLIFETIME(AGreylineRaidState, LastHaulValue);
+	DOREPLIFETIME(AGreylineRaidState, LastLostValue);
+	DOREPLIFETIME(AGreylineRaidState, RaidElapsedSec);
+	DOREPLIFETIME(AGreylineRaidState, KillFeed);
+	DOREPLIFETIME(AGreylineRaidState, Announcements);
 }

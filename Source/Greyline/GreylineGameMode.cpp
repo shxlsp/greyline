@@ -8,6 +8,7 @@
 #include "GreylinePlayerController.h"
 #include "GreylineEnemyAI.h"
 #include "GreylineActivities.h"
+#include "GreylineGameState.h"
 
 #include "GameFramework/PlayerStart.h"
 #include "GameFramework/PlayerController.h"
@@ -29,6 +30,38 @@ AGreylineGameMode::AGreylineGameMode()
 	DefaultPawnClass = AGreylineCharacter::StaticClass();
 	HUDClass = AGreylineHUD::StaticClass();
 	PlayerControllerClass = AGreylinePlayerController::StaticClass();
+	GameStateClass = AGreylineGameState::StaticClass();
+}
+
+bool AGreylineGameMode::IsMultiplayer() const { return GetNetMode() != NM_Standalone; }
+
+int32 AGreylineGameMode::CountAlivePlayers() const
+{
+	int32 Alive = 0;
+	for (TActorIterator<AGreylineCharacter> It(GetWorld()); It; ++It) if (!It->IsDead()) Alive++;
+	return Alive;
+}
+
+void AGreylineGameMode::SyncGameState()
+{
+	if (AGreylineGameState* GS = GetGameState<AGreylineGameState>())
+	{
+		GS->bRaidStarted = bRaidStarted;
+		GS->bRaidEnded = bRaidEnded;
+		GS->RaidTimeRemaining = RaidTimeRemaining;
+		GS->EndReason = EndReason;
+		GS->EndTitleText = EndTitleText;
+		GS->ExtractedPlayerCount = ExtractedCount;
+		GS->DeadPlayerCount = DeadCount;
+	}
+}
+
+void AGreylineGameMode::PostLogin(APlayerController* NewPlayer)
+{
+	Super::PostLogin(NewPlayer);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] PostLogin player=%s netMode=%d players=%d"),
+		NewPlayer ? *NewPlayer->GetName() : TEXT("null"), (int32)GetNetMode(), GetNumPlayers());
+	SyncGameState();
 }
 
 void AGreylineGameMode::RefreshPlayerCursorMode(AGreylineCharacter* P, bool bShowCursor)
@@ -78,6 +111,16 @@ void AGreylineGameMode::BeginPlay()
 		return;
 	}
 
+	// 联机（独立服务器/Listen）：跳过大厅单机流程，玩家在 PlayerStart 出生即开局，服务端发默认配装
+	if (IsMultiplayer())
+	{
+		bRaidStarted = true;
+		RaidTimeRemaining = RaidDurationSec;
+		RaidElapsedSec = 0.f;
+		SyncGameState();
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] multiplayer raid started map=%s"), *MapName);
+		return;
+	}
 	UGreylineProfileSubsystem* Prof = GetGameInstance() ? GetGameInstance()->GetSubsystem<UGreylineProfileSubsystem>() : nullptr;
 	if (Prof && Prof->bAutoDeployNextLevel)
 	{
@@ -222,7 +265,29 @@ void AGreylineGameMode::RestartRaidImmediate()
 
 void AGreylineGameMode::HandlePlayerExtracted(AGreylineCharacter* P, AGreylineExtractionPoint* Point)
 {
-	if (bRaidEnded || bSandboxMode || !P || P->IsDead()) return;
+	if (!HasAuthority() || bSandboxMode || !P || P->IsDead()) return;
+	if (IsMultiplayer())
+	{
+		ExtractedCount++;
+		LastHaulValue = 0;
+		LastOverflowSold = 0;
+		LastSafeValue = P->SafeBag.GetTotalSellValue();
+		if (UGameInstance* GI = GetGameInstance())
+		{
+			if (UGreylineProfileSubsystem* Prof = GI->GetSubsystem<UGreylineProfileSubsystem>())
+			{
+				Prof->SettleRaidSuccess(P, LastHaulValue, LastOverflowSold);
+			}
+		}
+		P->ClientRaidEnded(TEXT("EXTRACT_SUCCESS"),
+			FString::Printf(TEXT("撤离成功 · 经 %s 脱离灰港"), Point ? *Point->DisplayName : TEXT("撤离点")));
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] player extracted player=%s extracted=%d alive=%d haul=%lld"),
+			*P->GetName(), ExtractedCount, CountAlivePlayers(), LastHaulValue);
+		if (CountAlivePlayers() <= ExtractedCount) { bRaidEnded = true; EndReason = TEXT("EXTRACT_SUCCESS"); }
+		SyncGameState();
+		return;
+	}
+	if (bRaidEnded) return;
 	bRaidEnded = true;
 	EndReason = TEXT("EXTRACT_SUCCESS");
 	EndTitleText = FString::Printf(TEXT("撤离成功 · 经 %s 脱离灰港"), Point ? *Point->DisplayName : TEXT("撤离点"));
@@ -255,7 +320,8 @@ void AGreylineGameMode::HandlePlayerKilled(AGreylineCharacter* P, AActor* Killer
 		if (P) P->Health = P->MaxHealth;
 		return;
 	}
-	if (bRaidEnded || !P) return;
+	if (!P) return;
+	if (!IsMultiplayer() && bRaidEnded) return;
 
 	if (UWorld* W = GetWorld())
 	{
@@ -277,7 +343,8 @@ void AGreylineGameMode::HandlePlayerKilled(AGreylineCharacter* P, AActor* Killer
 		}
 	}
 
-	bRaidEnded = true;
+	DeadCount++;
+	if (!IsMultiplayer() || CountAlivePlayers() <= 0) bRaidEnded = true;
 	EndReason = TEXT("KIA");
 	EndTitleText = TEXT("行动失败 · 干员阵亡");
 	P->UiMode = 6;
@@ -296,6 +363,8 @@ void AGreylineGameMode::HandlePlayerKilled(AGreylineCharacter* P, AActor* Killer
 			Prof->RecordRaidResult(TEXT("KIA"), 0, LastSafeValue, LastExtractKills, LastExtractDuration, EndTitleText);
 		}
 	}
+	if (IsMultiplayer()) P->ClientRaidEnded(TEXT("KIA"), EndTitleText);
+	SyncGameState();
 	RefreshPlayerCursorMode(P, true);
 }
 
@@ -338,6 +407,7 @@ void AGreylineGameMode::Tick(float DeltaTime)
 
 	if (bSandboxMode || !bRaidStarted || bRaidEnded) return;
 	RaidTimeRemaining = FMath::Max(0.f, RaidTimeRemaining - DeltaTime);
+	SyncGameState();
 	RaidElapsedSec += DeltaTime;
 	if (RaidTimeRemaining <= 0.f) HandlePlayerMia();
 }

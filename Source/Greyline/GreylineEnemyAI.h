@@ -19,6 +19,7 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	// Archetype: 0=普通士兵 1=精英护卫 2=首领·铁砧
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Greyline")
@@ -27,7 +28,7 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="Greyline")
 	FString DisplayName;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	FString StateLabel = TEXT("巡逻");
 
 	UFUNCTION(BlueprintCallable, Category="Greyline")
@@ -86,10 +87,10 @@ private:
 	bool bApexRigBuilt = false;
 	void BuildApexRig();
 
-	bool bIsDead = false;
+	UPROPERTY(Replicated) bool bIsDead = false;
 	bool bDeathProcessed = false;
-	float Health = 95.f;
-	float MaxHealth = 95.f;
+	UPROPERTY(Replicated) float Health = 95.f;
+	UPROPERTY(Replicated) float MaxHealth = 95.f;
 	int32 VestTier = 2, HelmetTier = 2;
 	float VestDur = 50.f, VestMaxDur = 50.f;
 	float HelmetDur = 40.f, HelmetMaxDur = 40.f;
