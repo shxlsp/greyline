@@ -20,14 +20,21 @@ public:
 	AGreylineWeapon();
 
 	virtual void Tick(float DeltaTime) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	// 枪械配置与状态
+	UPROPERTY(ReplicatedUsing = OnRep_WeaponId)
 	FString WeaponId;
+	UPROPERTY(ReplicatedUsing = OnRep_AmmoId)
+	FString ReplicatedAmmoId;
 	FGreylineWeaponRow Row;
 	FGreylineAmmoRow Ammo;
+	UPROPERTY(Replicated)
 	int32 AmmoInMag = 30;
+	UPROPERTY(Replicated)
 	int32 ReserveAmmo = 150;
 	bool bHasChamberedRound = true;
+	UPROPERTY(Replicated)
 	EGreylineFireMode FireMode = EGreylineFireMode::Auto;
 
 	bool bADS = false;
@@ -46,6 +53,7 @@ public:
 	float ReloadDuration = 1.f;
 
 	// 配件与改枪状态（二期）
+	UPROPERTY(ReplicatedUsing = OnRep_AttachedIds)
 	TArray<FString> AttachedIds;
 	bool bSilenced = false;
 	FString BaseCategory = TEXT("AR");
@@ -83,7 +91,13 @@ public:
 	void SetBreath(bool bNewBreath);
 	void SetMoveState(bool bFast, bool bCrouch);
 	void PullTrigger();
+	// 本地入口：权威端直接结算；拥有者客户端只做预表现并经角色 Server RPC 请求服务端结算。
 	void ExecuteSingleShot(AGreylineCharacter* OwnerChar);
+	// 服务端射击结算：校验射速/弹匣后做弹道射线与伤害（PvP/PvE/靶子统一走这里）。
+	// AdsAlpha 为客户端上报的开镜进度（服务端钳制 0-1）；移动/蹲伏/冲刺散布由服务端按角色状态推导
+	bool ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVector& Origin, const FVector& Direction, float InAdsAlpha = -1.f);
+	// 本地预表现：后坐力/枪口火光/枪声/命中音（不改任何权威状态）
+	void PlayShotPresentation(AGreylineCharacter* OwnerChar, bool bHitTarget, bool bKilledTarget);
 	void ReleaseTrigger();
 	void ToggleFireMode();
 	void StartReload();
@@ -99,6 +113,9 @@ public:
 
 protected:
 	virtual void BeginPlay() override;
+	UFUNCTION() void OnRep_WeaponId();
+	UFUNCTION() void OnRep_AmmoId();
+	UFUNCTION() void OnRep_AttachedIds();
 
 private:
 	UPROPERTY() USceneComponent* PosePivot;
@@ -136,6 +153,7 @@ private:
 	float GunSwayYaw = 0.f;
 	float GunSwayPitch = 0.f;
 	float RecoilSeed = 0.f;
+	double LastServerShotTimeSec = 0.0;
 
 	void BuildWeaponGeometry();
 	void ClearAttachmentParts();

@@ -19,6 +19,8 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void PostLogin(APlayerController* NewPlayer) override;
+	void SyncGameState();
 
 	UFUNCTION(BlueprintCallable, Category="Greyline")
 	void DeployFromLobby();
@@ -71,6 +73,10 @@ public:
 
 private:
 	float AutoDeployDelay = -1.f;
+	int32 ExtractedCount = 0;
+	int32 DeadCount = 0;
+	bool IsMultiplayer() const;
+	int32 CountAlivePlayers() const;
 	void RefreshPlayerCursorMode(AGreylineCharacter* P, bool bShowCursor);
 	void SaveGameSettings();
 	void LoadGameSettings();

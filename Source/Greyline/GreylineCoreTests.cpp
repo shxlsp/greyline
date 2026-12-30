@@ -433,4 +433,68 @@ bool FGreylineM10FoundationSpec::RunTest(const FString& Parameters)
 	return true;
 }
 
+
+#include "GreylineModeRules.h"
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FGreylineNetRulesSpec, "Greyline.Net.ModeRulesAndAntiDup",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::EngineFilter)
+
+bool FGreylineNetRulesSpec::RunTest(const FString& Parameters)
+{
+	using namespace GreylineModeRules;
+	FExtractionContext C;
+	C.Kind = TEXT("Regular");
+	TestTrue(TEXT("Regular extract open"), CanPlayerExtract(C));
+	C.bPlayerDead = true;
+	TestFalse(TEXT("Dead cannot extract"), CanPlayerExtract(C));
+	C.bPlayerDead = false;
+	C.Kind = TEXT("Weight"); C.MaxWeightKg = 20.f; C.CarriedWeightKg = 25.f;
+	TestFalse(TEXT("Overweight blocked"), CanPlayerExtract(C));
+	C.CarriedWeightKg = 19.f;
+	TestTrue(TEXT("Underweight ok"), CanPlayerExtract(C));
+	C.Kind = TEXT("Paid"); C.FeeInRaid = 25000; C.Credits = 100;
+	TestFalse(TEXT("Paid insufficient blocked"), CanPlayerExtract(C));
+	C.Credits = 30000;
+	TestTrue(TEXT("Paid sufficient ok"), CanPlayerExtract(C));
+	C.Kind = TEXT("DropBackpack"); C.bMainBagEmpty = false;
+	TestFalse(TEXT("DropBackpack with loot blocked"), CanPlayerExtract(C));
+	C.bMainBagEmpty = true;
+	TestTrue(TEXT("DropBackpack empty ok"), CanPlayerExtract(C));
+	C.Kind = TEXT("Switch"); C.bSwitchOpen = false;
+	TestFalse(TEXT("Switch closed blocked"), CanPlayerExtract(C));
+	C.bSwitchOpen = true; C.WindowRemaining = 60.f;
+	TestTrue(TEXT("Switch open ok"), CanPlayerExtract(C));
+	C.WindowRemaining = 0.f;
+	TestFalse(TEXT("Switch window expired blocked"), CanPlayerExtract(C));
+
+	// 拾取防重复：格内无物/超距/死亡一律拒绝
+	TestTrue(TEXT("Take in range ok"), CanTakeLoot(false, 300.f, 600.f, 5));
+	TestFalse(TEXT("Take empty slot rejected (anti-dup)"), CanTakeLoot(false, 300.f, 600.f, 0));
+	TestFalse(TEXT("Take out of range rejected"), CanTakeLoot(false, 900.f, 600.f, 5));
+	TestFalse(TEXT("Dead take rejected"), CanTakeLoot(true, 300.f, 600.f, 5));
+
+	// 背包权威变更校验：死亡或 Uid 非法一律拒绝
+	TestTrue(TEXT("Bag mutate alive+uid ok"), CanMutateBagItem(false, true));
+	TestFalse(TEXT("Bag mutate dead rejected"), CanMutateBagItem(true, true));
+	TestFalse(TEXT("Bag mutate bad uid rejected"), CanMutateBagItem(false, false));
+
+	// ADS 上报钳制与服务端散布：开镜散布小于腰射，移动放大、蹲伏缩小、冲刺最大
+	TestEqual(TEXT("AdsAlpha clamp high"), ClampAdsAlpha(2.5f), 1.f);
+	TestEqual(TEXT("AdsAlpha clamp low"), ClampAdsAlpha(-1.f), 0.f);
+	const float HipSpread = ComputeShotSpreadDeg(2.0f, 0.2f, 0.f, 1.f, false, false, false);
+	const float AdsSpread = ComputeShotSpreadDeg(2.0f, 0.2f, 1.f, 1.f, false, false, false);
+	TestTrue(TEXT("ADS spread tighter than hip"), AdsSpread < HipSpread);
+	TestTrue(TEXT("Moving spread wider"), ComputeShotSpreadDeg(2.0f, 0.2f, 1.f, 1.f, true, false, false) > AdsSpread);
+	TestTrue(TEXT("Crouched spread tighter"), ComputeShotSpreadDeg(2.0f, 0.2f, 1.f, 1.f, false, true, false) < AdsSpread);
+	TestTrue(TEXT("Sprint spread widest"), ComputeShotSpreadDeg(2.0f, 0.2f, 0.f, 1.f, true, false, true) > HipSpread * 2.f);
+	TestEqual(TEXT("Overreported AdsAlpha clamped in spread"),
+		ComputeShotSpreadDeg(2.0f, 0.2f, 9.f, 1.f, false, false, false), AdsSpread);
+
+	// 开火射速服务端校验
+	TestTrue(TEXT("First shot always valid"), IsShotTimingValid(10.0, 0.0, 750.f));
+	TestFalse(TEXT("Too-fast shot rejected"), IsShotTimingValid(10.03, 10.0, 750.f));
+	TestTrue(TEXT("Normal interval ok"), IsShotTimingValid(10.09, 10.0, 750.f));
+	return true;
+}
+
 #endif // WITH_DEV_AUTOMATION_TESTS

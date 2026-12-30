@@ -20,6 +20,7 @@ public:
 	AGreylineLootContainer();
 
 	virtual void BeginPlay() override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintCallable, Category="Greyline")
 	void ConfigureLoot(const FString& Title, const FString& TableId, int32 Tier);
@@ -44,7 +45,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Greyline")
 	FString GetContainerTitle() const { return ContainerTitle; }
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, EditAnywhere, BlueprintReadOnly, Category="Greyline")
 	FString ContainerTitle = TEXT("军用物资箱");
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Greyline")
@@ -56,16 +57,16 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Greyline")
 	float SearchTimeSec = 1.4f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bSearched = false;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Greyline")
 	bool bIsCorpseBox = false;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bItemsPopulated = false;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	TArray<FInventoryItem> Items;
 
 private:
@@ -88,6 +89,7 @@ class AGreylineSwitch : public AActor
 
 public:
 	AGreylineSwitch();
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Greyline")
 	FString ExtractId = TEXT("E_SWITCH");
@@ -95,7 +97,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Greyline")
 	FString SwitchLabel = TEXT("中央泵房撤离总闸");
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bActivated = false;
 
 	UFUNCTION(BlueprintCallable, Category="Greyline")
@@ -117,6 +119,7 @@ public:
 
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	UFUNCTION(BlueprintCallable, Category="Greyline")
 	void OpenSwitchWindow();
@@ -137,10 +140,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Greyline")
 	float Radius = 650.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	FString DisplayName;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	FString Kind;
 
 	UPROPERTY(BlueprintReadOnly, Category="Greyline")
@@ -152,16 +155,16 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category="Greyline")
 	int32 FeeInRaid = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bSwitchOpen = false;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	float WindowRemaining = 0.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	float CountdownRemaining = 0.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bCountdownActive = false;
 
 private:
@@ -170,9 +173,11 @@ private:
 	UPROPERTY() UStaticMeshComponent* BeamComp;
 	UPROPERTY() UPointLightComponent* Light;
 
-	FString StatusText;
-	bool bTriggeredEnd = false;
+	UPROPERTY(Replicated) FString StatusText;
 	float ChannelStartValue = 10.f;
+	// 服务端每名玩家独立撤离读条；已撤离集合防重复结算
+	TMap<TWeakObjectPtr<AGreylineCharacter>, float> ChannelProgressByPlayer;
+	TSet<TWeakObjectPtr<AGreylineCharacter>> ExtractedPlayers;
 };
 
 // ==================== 烟雾云（遮挡 AI 视线） ====================
@@ -244,6 +249,7 @@ class AGreylineRaidState : public AActor
 
 public:
 	AGreylineRaidState();
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	void PruneExpired();
 
@@ -256,43 +262,43 @@ public:
 	UFUNCTION(BlueprintCallable, Category="Greyline")
 	int32 GetRemainingKillFeedCount();
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	float RaidDurationSec = 900.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	float TimeRemainingSec = 900.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bRaidActive = false;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	bool bRaidEnded = false;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	FString RaidResult;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	int32 KillsByPlayer = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	int32 AILeftAlive = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	FString LastExtractName;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	int64 LastHaulValue = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	int64 LastLostValue = 0;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	float RaidElapsedSec = 0.f;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	TArray<FString> KillFeed;
 
-	UPROPERTY(BlueprintReadOnly, Category="Greyline")
+	UPROPERTY(Replicated, BlueprintReadOnly, Category="Greyline")
 	TArray<FString> Announcements;
 
 private:

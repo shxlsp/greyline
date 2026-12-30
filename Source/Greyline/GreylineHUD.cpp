@@ -414,13 +414,13 @@ void AGreylineHUD::ExecuteHudAction(const FString& Tag, const FString& Param)
 		if (Tag == TEXT("take_loot_idx") && P->OpenedContainer)
 		{
 			int32 Idx = FCString::Atoi(*Param);
-			int32 Taken = P->OpenedContainer->TakeItemToPlayer(P, Idx);
+			int32 Taken = P->HasAuthority() ? P->OpenedContainer->TakeItemToPlayer(P, Idx) : (P->ServerTakeLootItem(P->OpenedContainer, Idx), 1); // 联机走服务端拾取判定
 			if (Taken <= 0) ShowToast(TEXT("背包已满！请先塞进安全箱或丢弃低价值物品"));
 			return;
 		}
 		if (Tag == TEXT("take_all_loot") && P->OpenedContainer)
 		{
-			int32 Taken = P->OpenedContainer->TakeAllToPlayer(P);
+			int32 Taken = P->HasAuthority() ? P->OpenedContainer->TakeAllToPlayer(P) : (P->ServerTakeAllLoot(P->OpenedContainer), 1);
 			if (Taken > 0) ShowToast(FString::Printf(TEXT("已拿取 %d 件物资"), Taken));
 			else ShowToast(TEXT("背包已满，没拿动"));
 			return;
@@ -467,7 +467,7 @@ void AGreylineHUD::HandleRightClickOnUid(const FString& Uid)
 		for (int32 k = 0; k < P->OpenedContainer->Items.Num(); ++k) { if (P->OpenedContainer->Items[k].Uid == G) { Idx = k; break; } }
 		if (Idx >= 0)
 		{
-			int32 Taken = P->OpenedContainer->TakeItemToPlayer(P, Idx);
+			int32 Taken = P->HasAuthority() ? P->OpenedContainer->TakeItemToPlayer(P, Idx) : (P->ServerTakeLootItem(P->OpenedContainer, Idx), 1); // 联机走服务端拾取判定
 			if (Taken <= 0) ShowToast(TEXT("背包已满！请先塞进安全箱或丢弃低价值物品"));
 		}
 		return;

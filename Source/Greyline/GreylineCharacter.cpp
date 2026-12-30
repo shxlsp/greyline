@@ -9,6 +9,7 @@
 #include "GreylineGunsmith.h"
 #include "GreylineActivities.h"
 #include "GreylineApexVisual.h"
+#include "GreylineModeRules.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -27,10 +28,18 @@
 #include "Kismet/GameplayStatics.h"
 #include "Sound/SoundBase.h"
 #include "Components/StaticMeshComponent.h"
+#include "Net/UnrealNetwork.h"
+#include "Misc/CommandLine.h"
+#include "Misc/Parse.h"
 
 AGreylineCharacter::AGreylineCharacter()
 {
 	PrimaryActorTick.bCanEverTick = true;
+	bReplicates = true;
+	SetReplicateMovement(true); // ACharacter 移动复制 + 客户端预测
+	SetNetUpdateFrequency(60.f);
+	SetMinNetUpdateFrequency(20.f);
+	SetNetCullDistanceSquared(40000.f * 40000.f); // 210m 图内玩家须全图复制（出生点相距可达 244m，默认 150m 会互相不可见）；30-60 人相关性调优后续卡
 
 	bUseControllerRotationYaw = true;
 	bUseControllerRotationPitch = false;
@@ -38,6 +47,7 @@ AGreylineCharacter::AGreylineCharacter()
 
 	GetCapsuleComponent()->InitCapsuleSize(32.f, 90.f);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Visibility, ECR_Block); // Pawn 预设默认忽略 Visibility，服务端开火射线打不中玩家；PvP/AI 视线都需要胶囊挡 Visibility
 
 	UCharacterMovementComponent* Move = GetCharacterMovement();
 	Move->MaxWalkSpeed = 430.f;
@@ -125,9 +135,14 @@ void AGreylineCharacter::BeginPlay()
 	Super::BeginPlay();
 	CreateInputAssets();
 
-	const TArray<FString> DefIds = { TEXT("W_AR556"), TEXT("W_SMG9"), TEXT("W_P92") };
-	for (int32 i = 0; i < DefIds.Num(); ++i) SpawnWeaponForSlot(i, DefIds[i], TEXT(""));
-	EquipWeaponSlot(0);
+	// 武器只在服务端生成并复制给客户端，避免每个客户端各生成一份本地武器
+	if (HasAuthority())
+	{
+		const TArray<FString> DefIds = { TEXT("W_AR556"), TEXT("W_SMG9"), TEXT("W_P92") };
+		for (int32 i = 0; i < DefIds.Num(); ++i) SpawnWeaponForSlot(i, DefIds[i], TEXT(""));
+		SetArmorLoadout(TEXT("V_CARRIER_3"), TEXT("H_MIL_3"));
+		EquipWeaponSlot(0);
+	}
 
 	MainBag.Resize(6, 8);
 	RigBag.Resize(4, 2);
@@ -142,6 +157,7 @@ UGreylineProfileSubsystem* AGreylineCharacter::GetProfile() const
 
 void AGreylineCharacter::SpawnWeaponForSlot(int32 SlotIdx, const FString& WeaponId, const FString& AmmoId)
 {
+	if (!HasAuthority()) return;
 	while (!Weapons.IsValidIndex(SlotIdx)) Weapons.Add(nullptr);
 	AGreylineWeapon* W = Weapons[SlotIdx];
 	if (CurrentWeapon && (CurrentWeapon == W || WeaponId.IsEmpty())) CurrentWeapon = nullptr;
@@ -179,6 +195,7 @@ void AGreylineCharacter::SetArmorLoadout(const FString& InVestId, const FString&
 
 void AGreylineCharacter::ApplyLoadoutFromProfile()
 {
+	if (!HasAuthority()) return; // 配装结算在服务端（客户端档案同步为后续卡）
 	UGreylineProfileSubsystem* P = GetProfile();
 	if (!P) return;
 	P->EnsureLoaded();
@@ -307,6 +324,7 @@ void AGreylineCharacter::ApplyLoadoutFromProfile()
 
 void AGreylineCharacter::SetupForSandboxRange()
 {
+	if (!HasAuthority()) return;
 	bSandboxInfiniteAmmo = true;
 	bInLobbyPreRaid = false;
 	MaxHealth = 100.f;
@@ -412,6 +430,7 @@ void AGreylineCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputC
 
 int32 AGreylineCharacter::AddItemToBags(const FInventoryItem& It, bool bPreferRigForConsumables)
 {
+	if (!HasAuthority()) return 0; // 背包变更只在服务端
 	if (It.Stack <= 0) return 0;
 	FInventoryItem Copy = It;
 	Copy.PosX = -1; Copy.PosY = -1;
@@ -487,6 +506,14 @@ FInventoryItem* AGreylineCharacter::FindBagItemMutable(const FString& UidStr, FB
 bool AGreylineCharacter::StartUseMedItemByUid(const FString& UidStr)
 {
 	if (bDead || bUsingMed) return false;
+	if (!HasAuthority())
+	{
+		// 客户端只发请求：服务端校验存活/Uid/药品类型后推进用药并结算，进度复制回拥有者
+		FGuid G;
+		if (!FGuid::Parse(UidStr, G)) return false;
+		ServerUseMedItem(UidStr);
+		return true;
+	}
 	FBagGrid* Bag = nullptr;
 	FInventoryItem* It = FindBagItemMutable(UidStr, Bag);
 	if (!It || !Bag || It->Kind != TEXT("Med")) return false;
@@ -537,6 +564,7 @@ bool AGreylineCharacter::UseQuickHeal()
 
 void AGreylineCharacter::FinishMedUse()
 {
+	if (!HasAuthority()) return; // 用药结算只在服务端
 	bUsingMed = false;
 	FBagGrid* Bag = nullptr;
 	FInventoryItem* It = FindBagItemMutable(UsingMedUid.ToString(), Bag);
@@ -578,6 +606,7 @@ void AGreylineCharacter::FinishMedUse()
 
 	It->Stack -= 1;
 	if (It->Stack <= 0) Bag->RemoveByUid(It->Uid);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] med use finished player=%s ref=%s health=%.1f"), *GetName(), *Ref, Health);
 }
 
 bool AGreylineCharacter::UseSelectedBagItem()
@@ -587,6 +616,13 @@ bool AGreylineCharacter::UseSelectedBagItem()
 
 bool AGreylineCharacter::MoveSelectedBagItemToSafe()
 {
+	if (!HasAuthority())
+	{
+		if (SelectedBagItemUidStr.IsEmpty()) return false;
+		ServerMoveBagItemToSafe(SelectedBagItemUidStr);
+		SelectedBagItemUidStr = TEXT("");
+		return true;
+	}
 	FGuid G;
 	if (!FGuid::Parse(SelectedBagItemUidStr, G)) return false;
 	for (FBagGrid* B : TArray<FBagGrid*>{ &MainBag, &RigBag })
@@ -612,6 +648,13 @@ bool AGreylineCharacter::MoveSelectedBagItemToSafe()
 
 bool AGreylineCharacter::MoveSelectedBagItemToMain()
 {
+	if (!HasAuthority())
+	{
+		if (SelectedBagItemUidStr.IsEmpty()) return false;
+		ServerMoveBagItemToMain(SelectedBagItemUidStr);
+		SelectedBagItemUidStr = TEXT("");
+		return true;
+	}
 	FGuid G;
 	if (!FGuid::Parse(SelectedBagItemUidStr, G)) return false;
 	FBagGrid* Src = nullptr;
@@ -634,6 +677,13 @@ bool AGreylineCharacter::MoveSelectedBagItemToMain()
 
 bool AGreylineCharacter::DropSelectedBagItem()
 {
+	if (!HasAuthority())
+	{
+		if (SelectedBagItemUidStr.IsEmpty()) return false;
+		ServerDropBagItem(SelectedBagItemUidStr);
+		SelectedBagItemUidStr = TEXT("");
+		return true;
+	}
 	FGuid G;
 	if (!FGuid::Parse(SelectedBagItemUidStr, G)) return false;
 	FInventoryItem Drop;
@@ -669,6 +719,7 @@ void AGreylineCharacter::PushDamageLogEntry(const FGreylineDamageLogEntry& Entry
 
 void AGreylineCharacter::ApplyIncomingBullet(const FGreylineAmmoRow& Ammo, const FName& Zone, float DistCm, float OptRangeCm, AActor* Attacker)
 {
+	if (!HasAuthority()) return; // 伤害判定只在服务端
 	if (bDead || bSandboxInfiniteAmmo) return;
 
 	const FGreylineArmorRow* UseArmor = nullptr;
@@ -732,6 +783,7 @@ void AGreylineCharacter::ApplyIncomingBullet(const FGreylineAmmoRow& Ammo, const
 
 void AGreylineCharacter::ReceiveDirectExplosionDamage(float Dmg, AActor* Attacker)
 {
+	if (!HasAuthority()) return;
 	if (bDead || bSandboxInfiniteAmmo) return;
 	Health = FMath::Max(0.f, Health - Dmg);
 	{
@@ -1039,7 +1091,7 @@ bool AGreylineCharacter::InteractSearch()
 		{
 			if (FVector::Dist(GetActorLocation(), SW->GetActorLocation()) < 320.f && !SW->bActivated)
 			{
-				SW->ActivateSwitch(this);
+				if (HasAuthority()) SW->ActivateSwitch(this); else ServerActivateSwitch(SW);
 				return true;
 			}
 		}
@@ -1131,6 +1183,22 @@ FString AGreylineCharacter::GetNearbyInteractHint() const
 void AGreylineCharacter::EquipWeaponSlot(int32 SlotIndex)
 {
 	EndInspect();
+	if (!HasAuthority())
+	{
+		ServerEquipWeaponSlot(SlotIndex);
+		if (Weapons.IsValidIndex(SlotIndex) && Weapons[SlotIndex])
+		{
+			for (int32 i = 0; i < Weapons.Num(); ++i)
+			{
+				if (!Weapons[i]) continue;
+				Weapons[i]->SetActorHiddenInGame(i != SlotIndex || bInLobbyPreRaid);
+				Weapons[i]->SetActorTickEnabled(i == SlotIndex);
+			}
+			CurrentWeapon = Weapons[SlotIndex];
+			ActiveWeaponIdx = SlotIndex;
+		}
+		return;
+	}
 	int32 TargetIdx = (Weapons.IsValidIndex(SlotIndex) && Weapons[SlotIndex]) ? SlotIndex : -1;
 	if (TargetIdx < 0)
 	{
@@ -1466,6 +1534,7 @@ void AGreylineCharacter::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 	EnsureInputContextMapped();
+	TickNetSelfTest(DeltaTime);
 
 	if (bDead) EndInspect();
 
@@ -1496,18 +1565,18 @@ void AGreylineCharacter::Tick(float DeltaTime)
 		else if (SearchTimer >= SearchingContainer->SearchTimeSec) FinishSearchContainer();
 	}
 
-	if (bUsingMed)
+	if (bUsingMed && HasAuthority())
 	{
 		MedUseElapsed += DeltaTime * (GetVelocity().Size2D() > 280.f ? 0.65f : 1.f);
 		if (MedUseElapsed >= MedUseDuration) FinishMedUse();
 	}
 
-	if (RegenTimer > 0.f)
+	if (HasAuthority() && RegenTimer > 0.f)
 	{
 		RegenTimer -= DeltaTime;
 		Health = FMath::Min(MaxHealth, Health + RegenPerSec * DeltaTime);
 	}
-	if (bIsBleeding && !bDead)
+	if (HasAuthority() && bIsBleeding && !bDead)
 	{
 		BleedTickAccum += DeltaTime;
 		if (BleedTickAccum >= 1.f)
@@ -1802,8 +1871,8 @@ void AGreylineCharacter::OnADSStarted() { if (bDead || IsUiModalOpen() || bInLob
 void AGreylineCharacter::OnADSStopped() { bInputADSHold = false; }
 void AGreylineCharacter::OnSprintStarted() { if (bDead || IsUiModalOpen()) return; bInputSprint = true; }
 void AGreylineCharacter::OnSprintStopped() { bInputSprint = false; }
-void AGreylineCharacter::OnReload() { if (bDead || IsUiModalOpen() || bInLobbyPreRaid) return; if (CurrentWeapon) CurrentWeapon->StartReload(); }
-void AGreylineCharacter::OnFireMode() { if (bDead || IsUiModalOpen() || bInLobbyPreRaid) return; if (CurrentWeapon) CurrentWeapon->ToggleFireMode(); }
+void AGreylineCharacter::OnReload() { if (bDead || IsUiModalOpen() || bInLobbyPreRaid) return; if (CurrentWeapon) CurrentWeapon->StartReload(); if (!HasAuthority()) ServerStartReload(); }
+void AGreylineCharacter::OnFireMode() { if (bDead || IsUiModalOpen() || bInLobbyPreRaid) return; if (CurrentWeapon) CurrentWeapon->ToggleFireMode(); if (!HasAuthority()) ServerToggleFireMode(); }
 
 void AGreylineCharacter::OnCrouchOrSlide()
 {
@@ -1874,4 +1943,328 @@ void AGreylineCharacter::OnPauseKey()
 {
 	if (bInLobbyPreRaid) return;
 	TogglePauseUI();
+}
+
+// ==================== 联机复制与 RPC ====================
+
+void AGreylineCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+	DOREPLIFETIME(AGreylineCharacter, Health);
+	DOREPLIFETIME(AGreylineCharacter, MaxHealth);
+	DOREPLIFETIME(AGreylineCharacter, bIsBleeding);
+	DOREPLIFETIME(AGreylineCharacter, GrenadeCount);
+	DOREPLIFETIME(AGreylineCharacter, bIsSliding);
+	DOREPLIFETIME(AGreylineCharacter, Weapons);
+	DOREPLIFETIME(AGreylineCharacter, CurrentWeapon);
+	DOREPLIFETIME(AGreylineCharacter, OperatorId);
+	DOREPLIFETIME(AGreylineCharacter, bDead);
+	DOREPLIFETIME(AGreylineCharacter, bHasVest);
+	DOREPLIFETIME(AGreylineCharacter, bHasHelmet);
+	DOREPLIFETIME(AGreylineCharacter, VestDur);
+	DOREPLIFETIME(AGreylineCharacter, HelmetDur);
+	// 背包只复制给拥有者本人，其他玩家看不到你的物资
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, MainBag, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, RigBag, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, SafeBag, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, bUsingMed, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, MedUseElapsed, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, MedUseDuration, COND_OwnerOnly);
+}
+
+void AGreylineCharacter::OnRep_CurrentWeapon()
+{
+	for (AGreylineWeapon* W : Weapons)
+	{
+		if (!W) continue;
+		const bool bActive = (W == CurrentWeapon);
+		W->SetActorHiddenInGame(!bActive || bInLobbyPreRaid);
+		W->SetActorTickEnabled(bActive && IsLocallyControlled());
+	}
+}
+
+void AGreylineCharacter::ServerFireShot_Implementation(FVector Origin, FVector Direction, float AdsAlpha)
+{
+	if (bDead || !CurrentWeapon) return;
+	CurrentWeapon->ServerExecuteShot(this, Origin, Direction, AdsAlpha);
+}
+
+void AGreylineCharacter::ServerStartReload_Implementation()
+{
+	if (bDead || !CurrentWeapon) return;
+	CurrentWeapon->StartReload();
+}
+
+void AGreylineCharacter::ServerToggleFireMode_Implementation()
+{
+	if (CurrentWeapon) CurrentWeapon->ToggleFireMode();
+}
+
+void AGreylineCharacter::ServerEquipWeaponSlot_Implementation(int32 SlotIndex)
+{
+	if (bDead) return;
+	EquipWeaponSlot(SlotIndex);
+}
+
+void AGreylineCharacter::ServerTakeLootItem_Implementation(AGreylineLootContainer* Container, int32 Index)
+{
+	if (bDead || !Container) return;
+	const int32 Taken = Container->TakeItemToPlayer(this, Index);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] take loot player=%s container=%s index=%d taken=%d bagItems=%d"),
+		*GetName(), *Container->GetName(), Index, Taken, MainBag.Items.Num() + RigBag.Items.Num());
+}
+
+void AGreylineCharacter::ServerTakeAllLoot_Implementation(AGreylineLootContainer* Container)
+{
+	if (bDead || !Container) return;
+	const int32 Taken = Container->TakeAllToPlayer(this);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] take all loot player=%s container=%s taken=%d bagItems=%d"),
+		*GetName(), *Container->GetName(), Taken, MainBag.Items.Num() + RigBag.Items.Num());
+}
+
+void AGreylineCharacter::ServerDropBagItem_Implementation(const FString& UidStr)
+{
+	if (bDead) return;
+	SelectedBagItemUidStr = UidStr;
+	DropSelectedBagItem();
+}
+
+void AGreylineCharacter::ServerUseMedItem_Implementation(const FString& UidStr)
+{
+	FGuid G;
+	if (!GreylineModeRules::CanMutateBagItem(bDead, FGuid::Parse(UidStr, G))) return;
+	const bool bStarted = StartUseMedItemByUid(UidStr);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] use med player=%s started=%d health=%.1f"), *GetName(), bStarted ? 1 : 0, Health);
+}
+
+void AGreylineCharacter::ServerMoveBagItemToSafe_Implementation(const FString& UidStr)
+{
+	FGuid G;
+	if (!GreylineModeRules::CanMutateBagItem(bDead, FGuid::Parse(UidStr, G))) return;
+	SelectedBagItemUidStr = UidStr;
+	const bool bMoved = MoveSelectedBagItemToSafe();
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] move to safe player=%s moved=%d safeItems=%d mainItems=%d rigItems=%d"),
+		*GetName(), bMoved ? 1 : 0, SafeBag.Items.Num(), MainBag.Items.Num(), RigBag.Items.Num());
+}
+
+void AGreylineCharacter::ServerMoveBagItemToMain_Implementation(const FString& UidStr)
+{
+	FGuid G;
+	if (!GreylineModeRules::CanMutateBagItem(bDead, FGuid::Parse(UidStr, G))) return;
+	SelectedBagItemUidStr = UidStr;
+	const bool bMoved = MoveSelectedBagItemToMain();
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] move to main player=%s moved=%d safeItems=%d mainItems=%d rigItems=%d"),
+		*GetName(), bMoved ? 1 : 0, SafeBag.Items.Num(), MainBag.Items.Num(), RigBag.Items.Num());
+}
+
+void AGreylineCharacter::ServerActivateSwitch_Implementation(AGreylineSwitch* Switch)
+{
+	if (bDead || !Switch) return;
+	if (FVector::Dist(GetActorLocation(), Switch->GetActorLocation()) > 450.f) return;
+	Switch->ActivateSwitch(this);
+}
+
+void AGreylineCharacter::ClientShotResult_Implementation(bool bHit, bool bKilled)
+{
+	if (!bHit) return;
+	HitMarkerTimer = 0.22f;
+	bHitMarkerKill = bKilled;
+	USoundBase* HitSnd = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/S_HitMarker.S_HitMarker"));
+	if (HitSnd) UGameplayStatics::PlaySound2D(this, HitSnd, 0.55f, 1.f);
+	if (bKilled)
+	{
+		USoundBase* KillSnd = LoadObject<USoundBase>(nullptr, TEXT("/Game/Audio/S_KillConfirm.S_KillConfirm"));
+		if (KillSnd) UGameplayStatics::PlaySound2D(this, KillSnd, 0.85f, 1.f);
+	}
+}
+
+void AGreylineCharacter::ClientRaidEnded_Implementation(const FString& Reason, const FString& Title)
+{
+	UiMode = 6;
+	QuickHintText = Title;
+	QuickHintTimer = 8.f;
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] client raid ended reason=%s title=%s"), *Reason, *Title);
+}
+
+void AGreylineCharacter::ServerNetTestTeleport_Implementation(FVector Location)
+{
+	// 自动化验证钩子：服务端未带自测参数时一律拒绝，正常对局不可用
+	if (!FParse::Param(FCommandLine::Get(), TEXT("GreylineNetSelfTest"))) return;
+	SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest teleport player=%s to=%s"), *GetName(), *Location.ToString());
+}
+
+void AGreylineCharacter::ServerNetTestGrantMed_Implementation()
+{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("GreylineNetSelfTest"))) return;
+	FInventoryItem It;
+	if (GreylineData::MakeItemById(TEXT("I_MED_FIRSTAID"), It, 1))
+	{
+		const int32 Added = AddItemToBags(It, true);
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest grant med player=%s added=%d"), *GetName(), Added);
+	}
+}
+
+// 联机自动化验证序列：客户端以 -GreylineNetClientTest 启动时自动执行
+// 移动 -> 开火打另一名玩家 -> 拾取最近物资箱 -> 传送撤离点读条撤离，全程走正式 RPC 路径。
+// 服务端须以 -GreylineNetSelfTest 启动（放行传送钩子并缩短撤离读条）。
+void AGreylineCharacter::TickNetSelfTest(float DeltaTime)
+{
+	if (HasAuthority() || !IsLocallyControlled()) return;
+	if (!FParse::Param(FCommandLine::Get(), TEXT("GreylineNetClientTest"))) return;
+	if (NetSelfTestElapsed < 0.f)
+	{
+		NetSelfTestElapsed = 0.f;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] client selftest start pawn=%s"), *GetName());
+	}
+	NetSelfTestElapsed += DeltaTime;
+	const float T = NetSelfTestElapsed;
+	auto FindOtherPlayer = [this]() -> AGreylineCharacter*
+	{
+		for (TActorIterator<AGreylineCharacter> It(GetWorld()); It; ++It)
+		{
+			if (*It != this) return *It;
+		}
+		return nullptr;
+	};
+	if (NetSelfTestStep == 0 && T > 3.f)
+	{
+		NetSelfTestStep = 1;
+		bInLobbyPreRaid = false;
+		UiMode = 0;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=move loc=%s health=%.1f weapon=%s"),
+			*GetActorLocation().ToString(), Health, CurrentWeapon ? *CurrentWeapon->WeaponId : TEXT("none"));
+	}
+	if (NetSelfTestStep == 1)
+	{
+		AddMovementInput(GetActorForwardVector(), 1.f);
+		if (T > 5.f) NetSelfTestStep = 2;
+	}
+	if (NetSelfTestStep == 2 && T > 5.f)
+	{
+		NetSelfTestStep = 3;
+		if (AGreylineCharacter* Other = FindOtherPlayer())
+		{
+			FVector Front = Other->GetActorLocation() + Other->GetActorForwardVector() * 600.f + FVector(0, 0, 30.f);
+			ServerNetTestTeleport(Front);
+			UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=fire other=%s otherHP=%.1f"), *Other->GetName(), Other->GetHealth());
+		}
+		else UE_LOG(LogTemp, Warning, TEXT("[GreylineNet] selftest no other player found"));
+	}
+	if (NetSelfTestStep == 3 && T > 6.5f)
+	{
+		NetSelfTestStep = 4;
+		if (AGreylineCharacter* Other = FindOtherPlayer())
+		{
+			FVector Origin = GetActorLocation() + FVector(0, 0, 64.f);
+			FVector Target = Other->GetActorLocation() + FVector(0, 0, 10.f);
+			ServerFireShot(Origin, (Target - Origin).GetSafeNormal(), 0.f);
+		}
+	}
+	if (NetSelfTestStep == 4 && T > 8.f)
+	{
+		NetSelfTestStep = 5;
+		AGreylineCharacter* Other = FindOtherPlayer();
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after fire otherHP=%.1f myAmmo=%d"),
+			Other ? Other->GetHealth() : -1.f, CurrentWeapon ? CurrentWeapon->AmmoInMag : -1);
+		AGreylineLootContainer* Best = nullptr;
+		float BestD = 1e18f;
+		for (TActorIterator<AGreylineLootContainer> It(GetWorld()); It; ++It)
+		{
+			if (It->Items.Num() == 0) continue;
+			float D = FVector::Dist(GetActorLocation(), It->GetActorLocation());
+			if (D < BestD) { BestD = D; Best = *It; }
+		}
+		if (Best)
+		{
+			ServerNetTestTeleport(Best->GetActorLocation() + FVector(150.f, 0, 60.f));
+			OpenedContainer = Best;
+			UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=loot container=%s items=%d"), *Best->GetName(), Best->Items.Num());
+		}
+	}
+	if (NetSelfTestStep == 5 && T > 9.5f)
+	{
+		NetSelfTestStep = 6;
+		if (OpenedContainer) ServerTakeAllLoot(OpenedContainer);
+	}
+	if (NetSelfTestStep == 6 && T > 11.f)
+	{
+		NetSelfTestStep = 7;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after loot bagItems=%d carriedValue=%lld"),
+			MainBag.Items.Num() + RigBag.Items.Num(), GetCarriedLootValue());
+		// 背包权威验证：移一件最小的非药品进安全箱（走正式 Server RPC），并请服务端发一包急救包供用药验证
+		const FInventoryItem* Smallest = nullptr;
+		for (FBagGrid* B : TArray<FBagGrid*>{ &MainBag, &RigBag })
+		{
+			for (const FInventoryItem& It : B->Items)
+			{
+				if (It.Kind == TEXT("Med") || It.Kind == TEXT("Ammo")) continue;
+				if (!Smallest || It.GridW * It.GridH < Smallest->GridW * Smallest->GridH) Smallest = &It;
+			}
+		}
+		if (Smallest)
+		{
+			SelectedBagItemUidStr = Smallest->Uid.ToString();
+			UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=move-safe ref=%s safeBefore=%d"), *Smallest->RefId, SafeBag.Items.Num());
+			MoveSelectedBagItemToSafe();
+		}
+		ServerNetTestGrantMed();
+	}
+	if (NetSelfTestStep == 7 && T > 13.f)
+	{
+		NetSelfTestStep = 8;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after move-safe health=%.1f safeItems=%d mainItems=%d rigItems=%d"),
+			Health, SafeBag.Items.Num(), MainBag.Items.Num(), RigBag.Items.Num());
+		// ADS 散布验证：以 AdsAlpha=1 上报开火，服务端日志应显示 ads=1.00 且散布为开镜值
+		if (AGreylineCharacter* Other = FindOtherPlayer())
+		{
+			FVector Origin = GetActorLocation() + FVector(0, 0, 64.f);
+			FVector Target = Other->GetActorLocation() + FVector(0, 0, 10.f);
+			UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=ads-fire otherHP=%.1f"), Other->GetHealth());
+			ServerFireShot(Origin, (Target - Origin).GetSafeNormal(), 1.f);
+		}
+	}
+	if (NetSelfTestStep == 8 && T > 15.5f)
+	{
+		NetSelfTestStep = 9;
+		AGreylineCharacter* Other = FindOtherPlayer();
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after ads fire otherHP=%.1f myHP=%.1f myAmmo=%d"),
+			Other ? Other->GetHealth() : -1.f, Health, CurrentWeapon ? CurrentWeapon->AmmoInMag : -1);
+		// 用药权威验证：被 ADS 射击打掉血后选中急救包用药，服务端推进并结算
+		for (FBagGrid* B : TArray<FBagGrid*>{ &RigBag, &MainBag })
+		{
+			bool bDone = false;
+			for (const FInventoryItem& It : B->Items)
+			{
+				if (It.Kind != TEXT("Med") || It.RefId == TEXT("ARMOR_PLATE")) continue;
+				SelectedBagItemUidStr = It.Uid.ToString();
+				UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=use-med ref=%s healthBefore=%.1f"), *It.RefId, Health);
+				UseSelectedBagItem();
+				bDone = true;
+				break;
+			}
+			if (bDone) break;
+		}
+	}
+	if (NetSelfTestStep == 9 && T > 21.f)
+	{
+		NetSelfTestStep = 10;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after med health=%.1f safeItems=%d usingMed=%d"),
+			Health, SafeBag.Items.Num(), bUsingMed ? 1 : 0);
+		for (TActorIterator<AGreylineExtractionPoint> It(GetWorld()); It; ++It)
+		{
+			if (It->Kind == TEXT("Regular") || It->Kind.IsEmpty())
+			{
+				ServerNetTestTeleport(It->GetActorLocation() + FVector(0, 0, 60.f));
+				UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=extract point=%s kind=%s"), *It->GetName(), *It->Kind);
+				break;
+			}
+		}
+	}
+	if (NetSelfTestStep == 10 && T > 30.f)
+	{
+		NetSelfTestStep = 11;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest done uiMode=%d health=%.1f loc=%s"),
+			UiMode, Health, *GetActorLocation().ToString());
+	}
 }
