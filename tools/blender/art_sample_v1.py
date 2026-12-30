@@ -100,6 +100,15 @@ def finish(parts, name):
     res.select_set(True)
     bpy.context.scene.cursor.location = (0, 0, 0)
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
+    # 清理空材质槽（布尔 cutter 等无材质面并入时产生）：面改指首槽后删槽
+    for idx in range(len(res.material_slots) - 1, -1, -1):
+        if res.material_slots[idx].material is None:
+            for poly in res.data.polygons:
+                if poly.material_index == idx:
+                    poly.material_index = 0
+                elif poly.material_index > idx:
+                    poly.material_index -= 1
+            res.data.materials.pop(index=idx)
     apex_lib.smart_uv_box(res)
     return res
 
@@ -118,7 +127,8 @@ def build_helmet(col):
     m = mats(); p = []
     # 主壳：椭球切底，瓷白；后脑石墨护板形成色块分区
     shell = sphere(p, "Shell", (0, 0, 0.045), (0.128, 0.112, 0.138), m["porcelain"], col)
-    cutter = apex_lib.add_box("CutBottom", (0, 0, -0.16), (0.4, 0.4, 0.22), col=col)
+    # cutter 带瓷白材质：布尔切面继承 cutter 材质，无材质 cutter 会留空材质槽
+    cutter = apex_lib.add_box("CutBottom", (0, 0, -0.16), (0.4, 0.4, 0.22), mat=m["porcelain"], col=col)
     apex_lib.add_bool_cut(shell, cutter)
     box(p, "RearGuard", (-0.095, 0, 0.02), (0.07, 0.17, 0.17), m["graphite"], rot=(0, 10, 0), bevel=0.02, col=col)
     # 眉檐 + 三段式环绕面甲（斜切面读轮廓）
