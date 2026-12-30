@@ -1,0 +1,38 @@
+# Unreal generated folders (never commit)
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+.vs/
+.vscode/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+*.VC.opendb
+
+# IDE / OS
+.vsconfig
+.idea/
+.DS_Store
+Thumbs.db
+
+# Python local cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local secrets & API keys (never commit keys for Canvas, Meshy, Tripo, etc.)
+.env
+*.local.ini
+secrets/
+tools/local_env.ps1
+
+
+# Raw third-party source archives (keep only purchased/licensed project assets in private LFS repo)
+RawVendorArchives/
+
+# Report screenshots: keep only latest acceptance set (M10.5 beauty signoff, 2026-12-28)
+reports/**/*.png
+!reports/v1_progress/m10_5_beauty_shots/*.png

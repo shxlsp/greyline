@@ -1,0 +1,23 @@
+{
+  "suite": "pie",
+  "passed": true,
+  "started_at": "2026-12-27T21:17:03",
+  "duration_sec": 0.018,
+  "cases": [
+    {
+      "name": "pie: 12 个 PIE 用例与截图步骤内嵌脚本语法",
+      "passed": true,
+      "detail": "全部内嵌 Python 片段 ast.parse 通过",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "pie: MCP 复用/自启 + 存档还原流程",
+      "passed": true,
+      "detail": "计划优先复用外部编辑器 MCP，否则自启 -ModelContextProtocolPort=8000；finally 关 PIE/窗口并还原存档",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_211703\\summary.md",
+  "profile_restored": true
+}

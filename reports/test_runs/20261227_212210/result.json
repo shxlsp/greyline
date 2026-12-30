@@ -1,0 +1,47 @@
+{
+  "suite": "unit",
+  "passed": true,
+  "started_at": "2026-12-27T21:22:10",
+  "duration_sec": 25.524,
+  "cases": [
+    {
+      "name": "单元测试：Greyline.Combat.PenetrationFormulaMatchesValidator",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：Greyline.Data.CatalogAndLootTables",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：Greyline.Inventory.BagGridNoOverlapAndStack",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：Greyline.CatalogRichContent",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：Greyline.GunsmithCompatibility",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：Greyline.GunsmithNonCompounding",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_212210\\summary.md",
+  "profile_restored": true
+}

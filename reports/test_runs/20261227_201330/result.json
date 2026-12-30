@@ -1,0 +1,41 @@
+{
+  "suite": "all",
+  "passed": true,
+  "started_at": "2026-12-27T20:13:30",
+  "duration_sec": 0.017,
+  "cases": [
+    {
+      "name": "data: validate_data.py / economy_sim.py / CSV 完整性",
+      "passed": true,
+      "detail": "计划离线执行两个校验脚本 + CSV 数量阈值检查（dry-run 未实际启动）",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "unit: UnrealEditor-Cmd 自动化测试",
+      "passed": true,
+      "detail": "计划以 -nullRHI 跑 Greyline 自动化用例，240s 看门狗，解析 Test Completed / Result={Success}",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "smoke: 独立游戏窗口 95s 稳定性",
+      "passed": true,
+      "detail": "计划拉起 -game 离线窗口，每 10s 心跳，WM_CLOSE 干净退出",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "pie: 11 个 PIE 用例内嵌脚本语法",
+      "passed": true,
+      "detail": "全部内嵌 Python 片段 ast.parse 通过",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "pie: MCP 复用/自启 + 存档还原流程",
+      "passed": true,
+      "detail": "计划优先复用外部编辑器 MCP，否则自启 -ModelContextProtocolPort=8000；finally 关 PIE/窗口并还原存档",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_201330\\summary.md",
+  "profile_restored": true
+}

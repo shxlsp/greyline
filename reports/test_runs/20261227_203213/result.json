@@ -1,0 +1,17 @@
+{
+  "suite": "unit",
+  "passed": false,
+  "started_at": "2026-12-27T20:32:13",
+  "duration_sec": 25.135,
+  "cases": [
+    {
+      "name": "套件 unit 顶层异常",
+      "passed": false,
+      "detail": "NameError: name 're' is not defined. Did you mean: 'res'? Or did you forget to import 're'?",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_203213\\summary.md",
+  "profile_restored": true
+}

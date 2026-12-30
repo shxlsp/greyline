@@ -1,0 +1,86 @@
+{
+  "boot": [
+    true,
+    false,
+    10.68,
+    0
+  ],
+  "light_overweight": [
+    45.18,
+    true,
+    "开放中 · 限重 35kg（超重无法撤离）",
+    0.0
+  ],
+  "restart_with_guns": [
+    true,
+    false,
+    10.68,
+    0,
+    1,
+    7
+  ],
+  "light_ok": [
+    true,
+    "EXTRACT_SUCCESS",
+    "撤离成功 · 经 北侧轻载步道撤离 脱离灰港",
+    0,
+    39225
+  ],
+  "back_lobby_before_kia": [
+    true,
+    false
+  ],
+  "kia_then_restart": [
+    true,
+    "KIA"
+  ],
+  "kia_restart_lands": [
+    true,
+    false,
+    "",
+    "",
+    1
+  ],
+  "empty_deploy_auto_kit": [
+    true,
+    false,
+    "W_SMG9",
+    "W_P92",
+    30,
+    5.4
+  ],
+  "range_strafe_on_off_on": {
+    "total_dummies": 18,
+    "default_on_moving_over_30cm": 6,
+    "after_off_moving_over_5cm": 0,
+    "max_spread_off_cm": 0.0,
+    "re_enabled_on_moving_over_30cm": 6,
+    "infinite_ammo": true
+  },
+  "final_clean": [
+    "C:/project/engine/greyline/Saved/",
+    true,
+    {
+      "credits": 450000,
+      "stash_items": 8,
+      "safe_items": 0,
+      "total_raids": 0,
+      "total_extracts": 0,
+      "total_kills": 0,
+      "primary1": "W_AR556",
+      "primary2": "W_SMG9",
+      "pistol": "W_P92",
+      "vest": "V_CARRIER_3",
+      "helmet": "H_MIL_3",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    }
+  ],
+  "disk_profile_files": [
+    [
+      "C:/project/engine/greyline/Saved\\GreylineProfile.json",
+      "{\"version\":1,\"credits\":450000,\"bag_level\":1,\"safe_level\":1,\"stash_level\":1,\"ammo_t556\":3,\"ammo_t762\":3,\"ammo_t9\":2,\"med_pack\":1,\"primary1\":\"W_AR556\",\"primary2\":\"W_SMG9\",\"pistol\":\"W_P92\",\"vest\":\"V_CARRIER_3\",\"helmet\":\"H_MIL_3\",\"operator_id\":\"OP_ASSAULT\",\"total_raids\":0,\"total_extracts\":0,\"total_kills\":0,\"best_haul\":0,\"stash\":[{\"item_id\":\"I_SR25\",\"stack\":1,\"dur\":1},{\"item_id\":\"I_A556_T3\",\"stack\":60,\"dur\":1},{\"item_id\":\"I_A556_T3\",\"stack\":60,\"dur\":1},{\"item_id\":\"I_A762_T3\",\"stack\":60,\"dur\":1},{\"item_id\":\"I_MED_IFAK\",\"stack\":1,\"dur\":1},{\"item_id\":\"I_MED_FIRSTAID\",\"stack\":1,\"dur\":1},{\"item_id\":\"L_GOLD_BAR\",\"stack\":1,\"dur\":1},{\"item_id\":\"L_RADIO\",\"stack\":1,\"dur\":1}],\"safe\":[]}"
+    ]
+  ]
+}

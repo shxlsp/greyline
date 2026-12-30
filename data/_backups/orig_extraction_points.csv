@@ -1,0 +1,7 @@
+extract_id,display_name,kind,channel_s,window_s,max_weight_kg,fee_in_raid,announce_to_all,enabled
+E_REG_EAST,东侧公路绿烟撤离,Regular,10,0,0,0,0,1
+E_REG_WEST,西侧河道绿烟撤离,Regular,10,0,0,0,0,1
+E_SWITCH,中央泵房拉闸撤离,Switch,10,120,0,0,1,1
+E_LIGHT,北侧轻载步道撤离,Weight,10,0,35,0,0,1
+E_DROP,维修管道丢包撤离,DropBackpack,10,0,0,0,0,0
+E_PAID,河滩付费撤离,Paid,20,0,0,25000,0,0

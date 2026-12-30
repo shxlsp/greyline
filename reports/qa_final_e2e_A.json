@@ -1,0 +1,115 @@
+{
+  "deploy": {
+    "ui_mode": 0,
+    "lobby": false,
+    "hp": 100.0
+  },
+  "mobility": {
+    "walk_hspeed": 0.0,
+    "sprint_hspeed": 0.0,
+    "sliding_mid": false,
+    "slide_hspeed": 0.0,
+    "capsule_half_h_slide": 90.0,
+    "_task_alive": true
+  },
+  "slide_cancel": {
+    "sliding_before_jump": false,
+    "sliding_after_jump": false,
+    "vel_z_after_cancel": 294.5
+  },
+  "reload_mode": {
+    "m_before": 30,
+    "m_after_2shots": 28,
+    "m_after_reload": 31
+  },
+  "pause_ui": {
+    "ui_mode": 5
+  },
+  "combat_loot": {
+    "ai_name": "灰港守备兵",
+    "ai_hp_before": 95.0,
+    "shots_fired": 6,
+    "ai_dead": true,
+    "raid_kills": 0,
+    "corpse_c_dist_m": 0.68,
+    "corpse_title": "灰港守备兵 的装备包",
+    "loot_json_before_len": 634,
+    "bag_items_before": 8,
+    "ui_mode_loot": 3
+  },
+  "loot_take_safe": {
+    "bag_taken_delta": 1,
+    "taken_ok": true,
+    "loot_len_before": 634,
+    "loot_len_after": 528,
+    "gold_in_safe": true,
+    "ui_after_close": 0
+  },
+  "pre_extract_prof": {
+    "credits": 322000,
+    "stash_items": 8,
+    "safe_items": 0,
+    "total_raids": 0,
+    "total_extracts": 0,
+    "total_kills": 0,
+    "primary1": "W_M4A1",
+    "primary2": "W_VECTOR",
+    "pistol": "W_P92",
+    "vest": "V_CARRIER_3",
+    "helmet": "H_MIL_3",
+    "operator": "OP_ASSAULT",
+    "bag_level": 1,
+    "safe_level": 1
+  },
+  "extract_mid": {
+    "ui_mode": 0,
+    "dead": false,
+    "pos": [
+      15600,
+      0,
+      95
+    ]
+  },
+  "extract_end": {
+    "ui_mode": 6,
+    "raid_ended": true,
+    "end_reason": "EXTRACT_SUCCESS",
+    "end_title": "撤离成功 · 经 东侧公路绿烟撤离 脱离灰港",
+    "haul": 77325,
+    "safe_val": 185000,
+    "last_kills": 1,
+    "dur": 36.4145393371582,
+    "prof_after": {
+      "credits": 322000,
+      "stash_items": 17,
+      "safe_items": 1,
+      "total_raids": 1,
+      "total_extracts": 1,
+      "total_kills": 1,
+      "primary1": "W_M4A1",
+      "primary2": "W_VECTOR",
+      "pistol": "W_P92",
+      "vest": "V_CARRIER_3",
+      "helmet": "H_MIL_3",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    },
+    "prof_before": {
+      "credits": 322000,
+      "stash_items": 8,
+      "safe_items": 0,
+      "total_raids": 0,
+      "total_extracts": 0,
+      "total_kills": 0,
+      "primary1": "W_M4A1",
+      "primary2": "W_VECTOR",
+      "pistol": "W_P92",
+      "vest": "V_CARRIER_3",
+      "helmet": "H_MIL_3",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "deploy": {
+    "raid_started": true,
+    "lobby": false,
+    "ui_mode": 0,
+    "weight": 10.77
+  },
+  "ads_alphas_to_max": [
+    1.0
+  ],
+  "ads_fire": {
+    "mag_before": 30,
+    "mag_after_3_shots": 27,
+    "ads_alpha_during": 0.986
+  },
+  "ads_release": 0.0,
+  "kill": {
+    "ai_dead": true,
+    "shots": 4,
+    "p_hp": 100.0
+  },
+  "loot_ui": {
+    "ui_mode": 3,
+    "title": "灰港守备兵 的装备包"
+  }
+}

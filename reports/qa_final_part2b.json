@@ -1,0 +1,34 @@
+{
+  "mobility": {
+    "fg_ok": true,
+    "walk_hspeed": 0.0,
+    "sprint_hspeed": 0.0,
+    "slide_state": {
+      "is_sliding_a": false,
+      "is_sliding_b": null,
+      "capsule_half_h": 90.0,
+      "hspeed": 0.0
+    },
+    "after_slide_jump": {
+      "is_sliding": false,
+      "vel_z": 0.0
+    },
+    "real_rmb_ads_alpha": 0.0
+  },
+  "skills_nade": {
+    "skill1_ok": true,
+    "skill1_cd": 15.1,
+    "boost_timer": 3.1,
+    "skill2_ok": true,
+    "skill2_cd": 17.1,
+    "smoke_or_grenade_actors": [
+      [
+        "GreylineSmokeVolume",
+        "GreylineSmokeVolume_0"
+      ]
+    ],
+    "nade_g0": 3,
+    "nade_ret": true,
+    "nade_g1": 2
+  }
+}

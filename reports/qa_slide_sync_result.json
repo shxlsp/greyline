@@ -1,0 +1,14 @@
+{
+  "slide": {
+    "sp_at_call": 0,
+    "sliding_immediate_sync": false
+  },
+  "cancel": {
+    "pre_sliding_clean": true,
+    "sp_before_slide": 0,
+    "sliding_right_after_slide": false,
+    "sliding_after_jump_cancel": false,
+    "vel_z_after_jump_cancel": 0.0,
+    "hspeed_after_jump_cancel": 0.0
+  }
+}

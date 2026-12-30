@@ -1,0 +1,29 @@
+{
+  "suite": "smoke",
+  "passed": true,
+  "started_at": "2026-12-27T22:04:16",
+  "duration_sec": 108.257,
+  "cases": [
+    {
+      "name": "独立游戏进程存活 95 秒",
+      "passed": true,
+      "detail": "心跳结束时 alive=True",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "游戏窗口标题正常",
+      "passed": true,
+      "detail": "枚举到可见窗口且标题含 Greyline",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "WM_CLOSE 干净退出",
+      "passed": true,
+      "detail": "PID 61928 退出=True，窗口数=1",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_220416\\summary.md",
+  "profile_restored": true
+}

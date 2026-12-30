@@ -1,0 +1,9 @@
+armor_id,slot,cover_zones,armor_tier,durability,move_speed_mult
+H_SOFT_2,Helmet,Head,2,45,0.98
+H_MIL_3,Helmet,Head,3,55,0.97
+H_HEAVY_4,Helmet,Head,4,70,0.95
+H_ASSAULT_5,Helmet,Head,5,80,0.93
+V_VEST_2,Vest,Torso,2,65,0.97
+V_CARRIER_3,Vest,Torso,3,80,0.95
+V_PLATE_4,Vest,Torso,4,95,0.92
+V_HEAVY_5,Vest,Torso,5,115,0.88

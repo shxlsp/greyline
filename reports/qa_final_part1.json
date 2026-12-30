@@ -1,0 +1,54 @@
+{
+  "lobby": {
+    "ui_mode": 1,
+    "lobby_pre_raid": true,
+    "summary": {
+      "credits": 450000,
+      "stash_items": 8,
+      "safe_items": 0,
+      "total_raids": 0,
+      "total_extracts": 0,
+      "total_kills": 0,
+      "primary1": "W_AR556",
+      "primary2": "W_SMG9",
+      "pistol": "W_P92",
+      "vest": "V_CARRIER_3",
+      "helmet": "H_MIL_3",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    }
+  },
+  "deploy": {
+    "bought": true,
+    "ui_mode": 0,
+    "lobby_pre_raid": false,
+    "raid_started": true,
+    "hp": 100.0,
+    "main_count": 1,
+    "rig_count": 7,
+    "main_ids": [
+      "I_MED_IFAK"
+    ],
+    "rig_ids": [
+      "I_A556_T3",
+      "I_A556_T3",
+      "I_A9_T3",
+      "I_A9_T3",
+      "I_A9_T3",
+      "I_MED_BANDAGE",
+      "I_MED_FIRSTAID"
+    ],
+    "ammo_in_mag": 30,
+    "weight_kg": 10.77
+  },
+  "ads": {
+    "ads_alpha": 1.0,
+    "mag_before": 30
+  },
+  "ads_fire": {
+    "mag_before": 30,
+    "mag_after_3shots": 27,
+    "ads_alpha_after_release": 0.0
+  }
+}

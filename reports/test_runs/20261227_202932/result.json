@@ -1,0 +1,47 @@
+{
+  "suite": "unit",
+  "passed": false,
+  "started_at": "2026-12-27T20:29:32",
+  "duration_sec": 26.182,
+  "cases": [
+    {
+      "name": "单元测试：[2026.12.27-12.29.56:155][585]LogAutomationController: Display: Test Completed.",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：[2026.12.27-12.29.56:257][588]LogAutomationController: Error: Test Completed.",
+      "passed": false,
+      "detail": "未通过或未找到结果",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：[2026.12.27-12.29.56:271][590]LogAutomationController: Display: Test Completed.",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：[2026.12.27-12.29.56:297][593]LogAutomationController: Display: Test Completed.",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：[2026.12.27-12.29.56:321][596]LogAutomationController: Display: Test Completed.",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "单元测试：[2026.12.27-12.29.56:348][599]LogAutomationController: Display: Test Completed.",
+      "passed": true,
+      "detail": "Success",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_202932\\summary.md",
+  "profile_restored": true
+}

@@ -1,0 +1,21 @@
+contract_id,chapter,order_in_chapter,title,objective_type,objective_target,target_count,reward_credits,reward_item_id,lore_archive_id,desc
+CT_1_1,1,1,枪械校准,RANGE_GUNSMITH,any,1,15000,I_ARMOR_PLATE,,在靶场完成试射并在改枪台安装 1 件配件
+CT_1_2,1,2,灰潮首航,EXTRACT_ANY,any,1,20000,I_MED_IFAK,,携带任意物资从灰港成功撤离 1 次
+CT_1_3,1,3,港务回收,LOOT_CONTAINERS,any,6,25000,I_A556_T3,,累计搜刮 6 个补给容器并带出估值达标的战利品
+CT_1_4,1,4,清除封锁,KILL_FACTION,HELIOS,3,30000,KC_ADMIN,ARCH_01,消灭 3 名赫利俄斯港务安保兵，回收日蚀事故黑匣子残片
+CT_2_1,2,1,气密破门,OPEN_KEYROOM,any,1,35000,I_A556_T4,,使用门禁卡开启任意一座赫利俄斯密钥金库
+CT_2_2,2,2,军工采样,EXTRACT_VALUE,any,120000,40000,I_MED_SURGERY,,单局带出估值不低于 12 万哈夫币的物资
+CT_2_3,2,3,重启船闸,EXTRACT_KIND,SWITCH,1,45000,I_ARMOR_PLATE,,在中央泵房拉闸并通过气垫船闸撤离 1 次
+CT_2_4,2,4,整备扩张,UPGRADE_HIDEOUT,any,2,50000,KC_SUB,ARCH_02,在方舟七号完成任意 2 项特勤处设施升级，解密封锁密档
+CT_3_1,3,1,机密入场,EXTRACT_DIFF,D_SECRET,1,60000,I_A762_T4,,在机密行动难度下存活并成功撤离 1 次
+CT_3_2,3,2,狼群交锋,KILL_FACTION,OBSIDIAN,3,70000,I_STIM_ADREN,,击杀 3 名黑曜石 PMC 特遣干员，缴获行动加密信标
+CT_3_3,3,3,天降争夺,OPEN_AIRDROP,any,1,80000,I_V_HEAVY_5,,抢先开启 1 座轨道应急空投舱并搜刮核心物资
+CT_3_4,3,4,快速脱身,EXTRACT_KIND,LIGHT_OR_PAID,1,90000,KC_QUAY,ARCH_03,完成 1 次轻载索降或河滩付费撤离，破译黑曜石密电
+CT_4_1,4,1,信标破译,FINISH_CIPHER,any,1,100000,I_A338_T4,,启动并守完 1 座曼德尔加密破译站（25 秒全港警报）
+CT_4_2,4,2,核心护送,EXTRACT_ITEM,L_CORE,1,120000,I_H_ASSAULT_5,,将 3×3 格曼德尔加密核心成功带出灰港
+CT_4_3,4,3,铁砧折戟,KILL_FACTION,BOSS,1,150000,I_MED_ADV,,在赫利俄斯核控塔击败重装首领·铁砧
+CT_4_4,4,4,遗物溯源,CODEX_COUNT,any,4,160000,I_ARMOR_PLATE,ARCH_04,在方舟七号 3D 陈列室累计点亮 4 件大红藏品，揭开星核真相
+CT_5_1,5,1,绝密破晓,CIPHER_IN_DIFF,D_ABYSS,1,180000,I_A556_T5,,在绝密行动难度下完成 1 次曼德尔加密破译
+CT_5_2,5,2,双线突围,KILL_BOSS_AND_SQUAD,D_ABYSS,1,200000,I_V_FORTRESS_6,,在绝密行动中击败首领·铁砧与至少 1 支黑曜石小队
+CT_5_3,5,3,黎明信标,EXTRACT_RED_IN_DIFF,D_ABYSS,1,220000,I_H_ASSAULT_6,,携带曼德尔核心或任意大红完成绝密撤离
+CT_5_4,5,4,灰区传奇,CODEX_COUNT,any,6,300000,L_CORE,ARCH_05,大红陈列室累计点亮 6 件，向全球广播日蚀协议完整真相

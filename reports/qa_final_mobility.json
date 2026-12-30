@@ -1,0 +1,25 @@
+{
+  "current": [
+    0,
+    433,
+    0,
+    false
+  ],
+  "sprint": [
+    701,
+    701
+  ],
+  "slide": [
+    false,
+    90.0,
+    0,
+    433
+  ],
+  "sprint2": 433,
+  "before_jump_sliding": false,
+  "after_jump": [
+    113.3,
+    false,
+    186.4
+  ]
+}

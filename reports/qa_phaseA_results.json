@@ -1,0 +1,10 @@
+{
+  "pass_buy": true,
+  "pass_kit1": true,
+  "kit2_credits_non_negative": true,
+  "pass_upgrades": true,
+  "pass_unequip": true,
+  "pass_free_kit": true,
+  "pass_op_select": true,
+  "ready_for_deploy": true
+}

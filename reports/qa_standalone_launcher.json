@@ -1,0 +1,38 @@
+{
+  "pid": 53976,
+  "click_attempts": 4,
+  "dismissed": false,
+  "found_h": 13829564,
+  "rect_0": [
+    1061,
+    487,
+    1499,
+    904,
+    true
+  ],
+  "rect_1": [
+    1061,
+    487,
+    1499,
+    904,
+    true
+  ],
+  "rect_2": [
+    1061,
+    487,
+    1499,
+    904,
+    true
+  ],
+  "rect_3": [
+    1061,
+    487,
+    1499,
+    904,
+    true
+  ],
+  "reappear_after_dismiss": true,
+  "printwindow_out": "PrintWindow ok= (0 x 0)",
+  "closed_clean": false,
+  "profile_clean": true
+}

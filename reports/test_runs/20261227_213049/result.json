@@ -1,0 +1,29 @@
+{
+  "suite": "data",
+  "passed": true,
+  "started_at": "2026-12-27T21:30:49",
+  "duration_sec": 8.094,
+  "cases": [
+    {
+      "name": "数据表校验脚本 validate_data.py",
+      "passed": true,
+      "detail": "退出码 0；输出末尾：ALL DATA VALIDATION PASSED (表格引用、防套利价格、掉落池、门禁卡、配件兼容、撤离条件、弹甲与12g霰弹 TTK 平衡全部通过)",
+      "duration_sec": 0.25
+    },
+    {
+      "name": "经济平衡模拟 economy_sim.py",
+      "passed": true,
+      "detail": "退出码 0；输出长度 969 字符",
+      "duration_sec": 7.836
+    },
+    {
+      "name": "CSV 完整性与数量阈值",
+      "passed": true,
+      "detail": "武器 21 · 大红收藏品 14（另含 Red 门禁卡） · 配件 33 · 钥匙卡 3",
+      "duration_sec": 0.005
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_213049\\summary.md",
+  "profile_restored": true
+}

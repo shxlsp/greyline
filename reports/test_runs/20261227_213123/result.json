@@ -1,0 +1,29 @@
+{
+  "suite": "smoke",
+  "passed": false,
+  "started_at": "2026-12-27T21:31:23",
+  "duration_sec": 78.736,
+  "cases": [
+    {
+      "name": "独立游戏进程存活 95 秒",
+      "passed": false,
+      "detail": "心跳结束时 alive=False",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "游戏窗口标题正常",
+      "passed": false,
+      "detail": "未检测到含 Greyline 的可见窗口",
+      "duration_sec": 0.0
+    },
+    {
+      "name": "套件 smoke 顶层异常",
+      "passed": false,
+      "detail": "KeyError: 'windows'",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_213123\\summary.md",
+  "profile_restored": true
+}

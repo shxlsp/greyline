@@ -1,0 +1,17 @@
+{
+  "suite": "smoke",
+  "passed": true,
+  "started_at": "2026-12-27T20:13:29",
+  "duration_sec": 0.011,
+  "cases": [
+    {
+      "name": "smoke: 独立游戏窗口 95s 稳定性",
+      "passed": true,
+      "detail": "计划拉起 -game 离线窗口，每 10s 心跳，WM_CLOSE 干净退出",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261227_201329\\summary.md",
+  "profile_restored": true
+}

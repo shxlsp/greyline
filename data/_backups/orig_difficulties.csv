@@ -1,0 +1,4 @@
+diff_id,display_name,entry_fee,ai_hp_mult,ai_dmg_mult,ai_acc_mult,loot_luck_mult,extra_squad_count,desc
+D_NORMAL,普通行动,0,1.0,1.0,1.0,1.0,0,常规灰港守备，适合稳扎稳打积累家底
+D_SECRET,机密行动,50000,1.25,1.2,1.2,1.5,2,入场缴纳5万门票，敌方护甲火力与精英特遣小队加强，高级物资爆率提升
+D_ABYSS,绝密行动,120000,1.5,1.45,1.35,2.2,4,入场缴纳12万门票，重兵与特遣猎杀小队驻守，大红爆率大幅上调

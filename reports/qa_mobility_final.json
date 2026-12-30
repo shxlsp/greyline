@@ -1,0 +1,21 @@
+{
+  "slide_snapshot": {
+    "phase": "sliding",
+    "speed_before": 700.0,
+    "slide_speed": 980.0,
+    "is_sliding": true,
+    "eye_rel_z": 30.0,
+    "max_walk_speed": 980.0,
+    "fov": 101.0
+  },
+  "final": {
+    "sliding_triggered": true,
+    "speed_before_slide": 700.0,
+    "slide_speed_peak": 980.0,
+    "jump_cancel_was_sliding": true,
+    "jump_cancel_after_sliding": false,
+    "vel_z_after_jump": -183.3,
+    "is_falling_airborne": true,
+    "rise_cm_after_jump": -6.7
+  }
+}

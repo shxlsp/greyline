@@ -1,0 +1,226 @@
+{
+  "SM_ChamferCube": {
+    "verts": 32,
+    "faces": 26,
+    "ue_bounds_min": [
+      -50.0,
+      -50.0,
+      -50.0
+    ],
+    "ue_bounds_max": [
+      50.0,
+      50.0,
+      50.0
+    ]
+  },
+  "SM_AR_Receiver": {
+    "verts": 432,
+    "faces": 354,
+    "ue_bounds_min": [
+      -12.8,
+      -2.25,
+      -6.2
+    ],
+    "ue_bounds_max": [
+      12.6,
+      2.65,
+      4.45
+    ]
+  },
+  "SM_AR_Handguard": {
+    "verts": 416,
+    "faces": 338,
+    "ue_bounds_min": [
+      -11.0,
+      -2.48,
+      -2.5
+    ],
+    "ue_bounds_max": [
+      11.0,
+      2.48,
+      4.0
+    ]
+  },
+  "SM_AR_Stock": {
+    "verts": 112,
+    "faces": 82,
+    "ue_bounds_min": [
+      -8.0,
+      -2.1,
+      -5.5
+    ],
+    "ue_bounds_max": [
+      10.0,
+      2.1,
+      3.2
+    ]
+  },
+  "SM_CurvedMag": {
+    "verts": 80,
+    "faces": 74,
+    "ue_bounds_min": [
+      -2.92,
+      -1.54,
+      -10.8
+    ],
+    "ue_bounds_max": [
+      4.92,
+      1.54,
+      -0.0
+    ]
+  },
+  "SM_HCOGHood": {
+    "verts": 128,
+    "faces": 92,
+    "ue_bounds_min": [
+      -2.6,
+      -3.25,
+      -2.85
+    ],
+    "ue_bounds_max": [
+      3.0,
+      3.25,
+      3.12
+    ]
+  },
+  "SM_ScopeHousing": {
+    "verts": 540,
+    "faces": 471,
+    "ue_bounds_min": [
+      -10.6,
+      -2.1,
+      -2.1
+    ],
+    "ue_bounds_max": [
+      11.45,
+      2.1,
+      2.95
+    ]
+  },
+  "SM_Suppressor": {
+    "verts": 288,
+    "faces": 266,
+    "ue_bounds_min": [
+      -9.0,
+      -1.88,
+      -1.88
+    ],
+    "ue_bounds_max": [
+      9.0,
+      1.88,
+      1.88
+    ]
+  },
+  "SM_TacticalHelmet": {
+    "verts": 352,
+    "faces": 300,
+    "ue_bounds_min": [
+      -12.85,
+      -13.1,
+      -8.0
+    ],
+    "ue_bounds_max": [
+      13.1,
+      13.1,
+      14.9
+    ]
+  },
+  "SM_GoggleLens": {
+    "verts": 76,
+    "faces": 74,
+    "ue_bounds_min": [
+      7.55,
+      -9.46,
+      0.2
+    ],
+    "ue_bounds_max": [
+      12.35,
+      9.46,
+      4.6
+    ]
+  },
+  "SM_ChestPlate": {
+    "verts": 336,
+    "faces": 324,
+    "ue_bounds_min": [
+      -16.0,
+      -17.01,
+      3.0
+    ],
+    "ue_bounds_max": [
+      18.2,
+      17.01,
+      30.0
+    ]
+  },
+  "SM_Pauldron": {
+    "verts": 154,
+    "faces": 132,
+    "ue_bounds_min": [
+      -11.5,
+      -11.38,
+      -3.5
+    ],
+    "ue_bounds_max": [
+      11.5,
+      11.38,
+      7.8
+    ]
+  },
+  "SM_LimbShell": {
+    "verts": 264,
+    "faces": 242,
+    "ue_bounds_min": [
+      -50.0,
+      -50.0,
+      -50.0
+    ],
+    "ue_bounds_max": [
+      50.0,
+      50.0,
+      50.0
+    ]
+  },
+  "SM_JerseyBarrier": {
+    "verts": 20,
+    "faces": 12,
+    "ue_bounds_min": [
+      -100.0,
+      -31.0,
+      0.0
+    ],
+    "ue_bounds_max": [
+      100.0,
+      31.0,
+      82.0
+    ]
+  },
+  "SM_Barrel": {
+    "verts": 408,
+    "faces": 385,
+    "ue_bounds_min": [
+      -30.1,
+      -30.1,
+      0.0
+    ],
+    "ue_bounds_max": [
+      30.1,
+      30.1,
+      88.0
+    ]
+  },
+  "SM_Pallet": {
+    "verts": 352,
+    "faces": 286,
+    "ue_bounds_min": [
+      -60.0,
+      -40.0,
+      0.0
+    ],
+    "ue_bounds_max": [
+      60.0,
+      40.0,
+      14.0
+    ]
+  }
+}

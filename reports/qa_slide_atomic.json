@@ -1,0 +1,20 @@
+{
+  "sprint_sp": 701,
+  "slide_imm": {
+    "sp_before": 0,
+    "sliding_immediate": false,
+    "crouched_immediate": false
+  },
+  "after_shot_sliding_sp": [
+    false,
+    0
+  ],
+  "sprint_sp2": 701,
+  "cancel": {
+    "sliding_before_jump": false,
+    "sliding_after_jump": false,
+    "vel_z_right_after_jump": 0.0,
+    "hspeed_after_cancel": 0,
+    "crouched_after": false
+  }
+}

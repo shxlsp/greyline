@@ -1,0 +1,11 @@
+barter_id,display_name,output_item_id,output_qty,inputs,desc
+BT_V_CARRIER_3,战术插板背心兑换,I_V_CARRIER_3,1,L_GPS:1;L_CU_COIL:1,用军用GPS与超导铜线圈折价兑换 3 级战术背心
+BT_H_MIL_3,制式战术头盔兑换,I_H_MIL_3,1,L_GPS:1,用军用GPS模块折价兑换 3 级战术头盔
+BT_V_PLATE_4,陶瓷复合重甲兑换,I_V_PLATE_4,1,L_INERTIA:1;L_HYDRO:1,用陀螺仪与液压阀兑换 4 级陶瓷复合重甲
+BT_H_HEAVY_4,重型防暴头盔兑换,I_H_HEAVY_4,1,L_LIDAR:1;L_CU_COIL:1,用激光雷达与超导线圈兑换 4 级重型头盔
+BT_V_HEAVY_5,重装突击护甲兑换,I_V_HEAVY_5,1,L_TURBO:1;L_TITANIUM:1;L_SERVER:1,用高阶航空/计算组件低价换取 5 级重甲
+BT_KC_SUB,变电紫卡兑换,KC_SUB,1,L_RADIOCRYPT:1;L_MEMCARD:1,用加密电台与高速存储盒换取变电室门禁卡
+BT_KC_ADMIN,行政蓝卡兑换,KC_ADMIN,1,L_OPTIC_LENS:1;L_RADIOCRYPT:1,用非球面镜头与加密电台换取行政金库门禁卡
+BT_KC_QUAY,码头金卡兑换,KC_QUAY,1,L_CORE_BAY:1;L_CHIP_AI:1,用量子通讯模组与AI芯片换取深水码头金卡
+BT_ARMOR_PLATE,纳米插板补给兑换,I_ARMOR_PLATE,1,L_BEARING:2,两颗精密轴承即可快速兑换 1 片纳米护甲插板
+BT_SURGERY,战地手术包兑换,I_MED_SURGERY,1,L_FILTER_OIL:1;L_SOLDER_ST:1;L_BEARING:1,基础工业件兑换高阶战地手术包

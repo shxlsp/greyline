@@ -1,0 +1,90 @@
+{
+  "prof0": {
+    "credits": 450000,
+    "stash_items": 8,
+    "safe_items": 0,
+    "total_raids": 0,
+    "total_extracts": 0,
+    "total_kills": 0,
+    "primary1": "W_AR556",
+    "primary2": "W_SMG9",
+    "pistol": "W_P92",
+    "vest": "V_CARRIER_3",
+    "helmet": "H_MIL_3",
+    "operator": "OP_ASSAULT",
+    "bag_level": 1,
+    "safe_level": 1
+  },
+  "deploy": {
+    "raid_started": true,
+    "lobby": false,
+    "hp": 100.0,
+    "ui_mode": 0,
+    "weight": 10.77,
+    "credits": 322000
+  },
+  "ads": "alpha:1.0",
+  "ads_alpha": 0.0,
+  "kill": {
+    "ai_name": "灰港守备兵",
+    "hp0": 95.0,
+    "shots": 4,
+    "ai_dead": true,
+    "corpse_c_m": 0.0,
+    "total_kills_attr": null,
+    "p_hp": 100.0,
+    "c_title": "灰港守备兵 的装备包",
+    "loot_len": 737
+  },
+  "loot_modal": {
+    "ui_mode": 3,
+    "title": "灰港守备兵 的装备包"
+  },
+  "loot_take": {
+    "taken_ok": true,
+    "bag_delta": 1,
+    "container_json_before": 737,
+    "container_json_after": 631,
+    "gold_in_safe": true,
+    "ui": 0
+  },
+  "switch_activate": {
+    "activate_ret": true,
+    "switches": [
+      {
+        "cls": "GreylineSwitch",
+        "loc": "<Struct 'Vector' (0x000001ECAEA50C98) {x: 0.0"
+      }
+    ],
+    "toast": null
+  },
+  "switch_extract_mid": {
+    "ui": 0,
+    "ended": false,
+    "pos": "<Struct 'Vector' (0x000001ECAEA50BF8) {x: 0.000000, y: 10900"
+  },
+  "switch_extract_end": {
+    "raid_ended": true,
+    "end_reason": "EXTRACT_SUCCESS",
+    "end_title": "撤离成功 · 经 中央泵房拉闸撤离 脱离灰港",
+    "haul": 78162,
+    "safe_val": 185000,
+    "last_kills": 1,
+    "prof": {
+      "credits": 322000,
+      "stash_items": 17,
+      "safe_items": 1,
+      "total_raids": 1,
+      "total_extracts": 1,
+      "total_kills": 1,
+      "primary1": "W_M4A1",
+      "primary2": "W_VECTOR",
+      "pistol": "W_P92",
+      "vest": "V_CARRIER_3",
+      "helmet": "H_MIL_3",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    }
+  }
+}

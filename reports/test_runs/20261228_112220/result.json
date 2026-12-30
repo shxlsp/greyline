@@ -1,0 +1,17 @@
+{
+  "suite": "pie",
+  "passed": false,
+  "started_at": "2026-12-28T11:22:20",
+  "duration_sec": 55.876,
+  "cases": [
+    {
+      "name": "套件 pie 顶层异常",
+      "passed": false,
+      "detail": "ue_mcp.McpError: 工具 call_tool 报错: Not run: the Unreal Editor is running a slow task, which blocks editor tools. This call made no changes. The task must finish before this call can run, so wait for it to finish, then retry. Retrying while it runs returns this message again.",
+      "duration_sec": 0.0
+    }
+  ],
+  "screenshots": [],
+  "summary_md_path": "C:\\project\\engine\\greyline\\reports\\test_runs\\20261228_112220\\summary.md",
+  "profile_restored": true
+}

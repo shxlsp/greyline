@@ -1,0 +1,8 @@
+﻿weapon_id,caliber,mag_size,rpm,fire_modes,ads_time_ms,hip_spread_deg,ads_spread_deg,recoil_pitch,recoil_yaw,recoil_recovery_deg_s,muzzle_velocity_mps,reload_tactical_s,reload_empty_s,ads_zoom,optimal_range_m
+W_AR556,5.56,30,750,Semi|Auto,240,2.2,0.35,1.15,0.42,9.5,880,2.1,2.8,1.25,70
+W_SMG9,9x19,30,860,Semi|Auto,190,1.6,0.5,0.8,0.5,11.0,380,1.8,2.4,1.15,35
+W_P92,9x19,15,420,Semi,150,1.8,0.6,1.3,0.45,10.0,360,1.4,1.9,1.1,25
+W_M4A1,5.56,30,800,Semi|Auto,225,2.0,0.30,0.95,0.32,11.5,900,2.0,2.6,1.3,75
+W_AK762,7.62,30,650,Semi|Auto,260,2.5,0.42,1.45,0.62,8.2,715,2.2,2.9,1.25,65
+W_SR25,7.62,20,240,Semi,280,2.8,0.12,2.1,0.5,7.5,820,2.3,3.1,2.4,110
+W_VECTOR,9x19,33,1100,Semi|Auto,165,2.1,0.55,0.95,0.62,10.5,420,1.9,2.5,1.15,30

@@ -1,0 +1,149 @@
+{
+  "heavy_candidates": [
+    [
+      "I_V_HEAVY_5",
+      11.5
+    ],
+    [
+      "L_DIESEL",
+      9.5
+    ],
+    [
+      "I_V_PLATE_4",
+      8.5
+    ],
+    [
+      "I_V_CARRIER_3",
+      6.5
+    ],
+    [
+      "L_FUEL",
+      5.0
+    ],
+    [
+      "I_V_VEST_2",
+      4.5
+    ],
+    [
+      "L_TIALLOY",
+      3.0
+    ],
+    [
+      "I_H_ASSAULT_5",
+      2.3
+    ]
+  ],
+  "light_over_error": "Traceback (most recent call last):\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 65, in <module>\n    res[\"light_overweight\"] = rp(code_over)\n                              ~~^^^^^^^^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 7, in rp\n    return q.run_py(code)\n           ~~~~~~~~^^^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 32, in run_py\n    r = call_ts(PYTS, \"execute_python\", {\"script\": {\"content\": code, \"language\": \"Python\"}})\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 27, in call_ts\n    return client().call_tool(\"call_tool\", {\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n        \"toolset_name\": ts, \"tool_name\": tool, \"arguments\": args or {}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    })\n    ^^\n  File \"C:\\project\\engine\\greyline\\tools\\ue_mcp.py\", line 132, in call_tool\n    raise McpError(f\"工具 {name} 报错: {extract_text(result)}\")\nue_mcp.McpError: 工具 call_tool 报错: RuntimeError: line 11: Exception: GreylineCharacter: Internal Error - ObjectInstance is null!\nTraceback (script frames only):\n  File \"<script>\", line 11, in <module>\n",
+  "light_ok_error": "Traceback (most recent call last):\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 106, in <module>\n    res[\"light_ok\"] = rp(code_lok)\n                      ~~^^^^^^^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 7, in rp\n    return q.run_py(code)\n           ~~~~~~~~^^^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 32, in run_py\n    r = call_ts(PYTS, \"execute_python\", {\"script\": {\"content\": code, \"language\": \"Python\"}})\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 27, in call_ts\n    return client().call_tool(\"call_tool\", {\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n        \"toolset_name\": ts, \"tool_name\": tool, \"arguments\": args or {}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    })\n    ^^\n  File \"C:\\project\\engine\\greyline\\tools\\ue_mcp.py\", line 132, in call_tool\n    raise McpError(f\"工具 {name} 报错: {extract_text(result)}\")\nue_mcp.McpError: 工具 call_tool 报错: RuntimeError: line 11: Exception: GreylineCharacter: Internal Error - ObjectInstance is null!\nTraceback (script frames only):\n  File \"<script>\", line 11, in <module>\n",
+  "restart_win_error": "Traceback (most recent call last):\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 115, in <module>\n        res[\"restart_after_win\"] = rp(W + \"\"\"\n                                   ~~^^^^^^^^\n    hud.test_click_button('restart_raid', '')\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    ...<8 lines>...\n    [ui1, bool(lobby1), bool(rs1), cnt1, cnt2]\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    \"\"\")\n    ^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 7, in rp\n    return q.run_py(code)\n           ~~~~~~~~^^^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 32, in run_py\n    r = call_ts(PYTS, \"execute_python\", {\"script\": {\"content\": code, \"language\": \"Python\"}})\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 27, in call_ts\n    return client().call_tool(\"call_tool\", {\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n        \"toolset_name\": ts, \"tool_name\": tool, \"arguments\": args or {}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    })\n    ^^\n  File \"C:\\project\\engine\\greyline\\tools\\ue_mcp.py\", line 132, in call_tool\n    raise McpError(f\"工具 {name} 报错: {extract_text(result)}\")\nue_mcp.McpError: 工具 call_tool 报错: RuntimeError: line 9: Exception: GreylineCharacter: Internal Error - ObjectInstance is null!\nTraceback (script frames only):\n  File \"<script>\", line 9, in <module>\n",
+  "kia_penalty": [
+    true,
+    true,
+    "KIA",
+    "行动失败 · 干员阵亡",
+    6,
+    true,
+    1,
+    1,
+    1,
+    1,
+    0,
+    185000,
+    0,
+    1,
+    {
+      "credits": 322000,
+      "stash_items": 8,
+      "safe_items": 1,
+      "total_raids": 1,
+      "total_extracts": 0,
+      "total_kills": 1,
+      "primary1": "",
+      "primary2": "",
+      "pistol": "",
+      "vest": "",
+      "helmet": "",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    }
+  ],
+  "kia_error": "Traceback (most recent call last):\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 188, in <module>\n        res[\"restart_after_kia\"] = rp(W + \"\"\"\n                                   ~~^^^^^^^^\n    hud.test_click_button('restart_raid', '')\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    await asyncio.sleep(2.0)\n    ^^^^^^^^^^^^^^^^^^^^^^^^\n    [bool(p.lobby_pre_raid), bool(gm.raid_started), p.ui_mode, bool(gm.raid_ended)]\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    \"\"\")\n    ^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_final_batch2b.py\", line 7, in rp\n    return q.run_py(code)\n           ~~~~~~~~^^^^^^\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 32, in run_py\n    r = call_ts(PYTS, \"execute_python\", {\"script\": {\"content\": code, \"language\": \"Python\"}})\n  File \"C:\\project\\engine\\greyline\\tools\\qa_lib.py\", line 27, in call_ts\n    return client().call_tool(\"call_tool\", {\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n        \"toolset_name\": ts, \"tool_name\": tool, \"arguments\": args or {}\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n    })\n    ^^\n  File \"C:\\project\\engine\\greyline\\tools\\ue_mcp.py\", line 132, in call_tool\n    raise McpError(f\"工具 {name} 报错: {extract_text(result)}\")\nue_mcp.McpError: 工具 call_tool 报错: RuntimeError: line 9: Exception: GreylineCharacter: Internal Error - ObjectInstance is null!\nTraceback (script frames only):\n  File \"<script>\", line 9, in <module>\n",
+  "range_nav_btn": [
+    true,
+    "L_Range"
+  ],
+  "range_check": [
+    "L_Range",
+    true,
+    18,
+    100.0,
+    0,
+    false
+  ],
+  "range_guns": [
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 30,
+      "mag_after_1shot": 29
+    },
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 30,
+      "mag_after_1shot": 29
+    },
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 30,
+      "mag_after_1shot": 29
+    },
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 33,
+      "mag_after_1shot": 32
+    },
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 20,
+      "mag_after_1shot": 19
+    },
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 30,
+      "mag_after_1shot": 29
+    },
+    {
+      "vis_gun_actors": 1,
+      "mag_before": 15,
+      "mag_after_1shot": 14
+    }
+  ],
+  "range_moving": [
+    0,
+    18
+  ],
+  "range_ads_shoot": [
+    0.952,
+    30,
+    27
+  ],
+  "clean_profile_reset": [
+    true,
+    {
+      "credits": 450000,
+      "stash_items": 8,
+      "safe_items": 0,
+      "total_raids": 0,
+      "total_extracts": 0,
+      "total_kills": 0,
+      "primary1": "W_AR556",
+      "primary2": "W_SMG9",
+      "pistol": "W_P92",
+      "vest": "V_CARRIER_3",
+      "helmet": "H_MIL_3",
+      "operator": "OP_ASSAULT",
+      "bag_level": 1,
+      "safe_level": 1
+    }
+  ]
+}
