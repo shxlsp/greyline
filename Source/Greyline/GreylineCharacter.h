@@ -29,18 +29,23 @@ public:
 	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& OutLifetimeProps) const override;
 
 	// ---- 联机 RPC（客户端请求 -> 服务端判定；结果经复制属性/Client RPC 回报）----
-	UFUNCTION(Server, Reliable) void ServerFireShot(FVector Origin, FVector Direction);
+	// 射击高频且客户端已做预表现：Unreliable 避免可靠队列队头阻塞，丢包即该发未打出（弹匣由服务端复制校正）
+	UFUNCTION(Server, Unreliable) void ServerFireShot(FVector Origin, FVector Direction, float AdsAlpha);
 	UFUNCTION(Server, Reliable) void ServerStartReload();
 	UFUNCTION(Server, Reliable) void ServerToggleFireMode();
 	UFUNCTION(Server, Reliable) void ServerEquipWeaponSlot(int32 SlotIndex);
 	UFUNCTION(Server, Reliable) void ServerTakeLootItem(AGreylineLootContainer* Container, int32 Index);
 	UFUNCTION(Server, Reliable) void ServerTakeAllLoot(AGreylineLootContainer* Container);
 	UFUNCTION(Server, Reliable) void ServerDropBagItem(const FString& UidStr);
+	UFUNCTION(Server, Reliable) void ServerUseMedItem(const FString& UidStr);
+	UFUNCTION(Server, Reliable) void ServerMoveBagItemToSafe(const FString& UidStr);
+	UFUNCTION(Server, Reliable) void ServerMoveBagItemToMain(const FString& UidStr);
 	UFUNCTION(Server, Reliable) void ServerActivateSwitch(AGreylineSwitch* Switch);
 	UFUNCTION(Client, Unreliable) void ClientShotResult(bool bHit, bool bKilled);
 	UFUNCTION(Client, Reliable) void ClientRaidEnded(const FString& Reason, const FString& Title);
 	// 仅当服务端以 -GreylineNetSelfTest 启动时生效的自动化验证钩子，正常对局拒绝
 	UFUNCTION(Server, Reliable) void ServerNetTestTeleport(FVector Location);
+	UFUNCTION(Server, Reliable) void ServerNetTestGrantMed();
 	UFUNCTION() void OnRep_CurrentWeapon();
 
 	UCameraComponent* GetFirstPersonCamera() const { return FirstPersonCamera; }
@@ -267,9 +272,10 @@ public:
 	UPROPERTY(BlueprintReadOnly) FString SelectedBagItemUidStr;
 	FString SelectedBagBagKey;
 
-	bool bUsingMed = false;
-	float MedUseElapsed = 0.f;
-	float MedUseDuration = 1.f;
+	// 用药进度由服务端推进，只复制给拥有者供 HUD 显示
+	UPROPERTY(Replicated) bool bUsingMed = false;
+	UPROPERTY(Replicated) float MedUseElapsed = 0.f;
+	UPROPERTY(Replicated) float MedUseDuration = 1.f;
 	FGuid UsingMedUid;
 
 	int32 TotalShots = 0;

@@ -473,6 +473,23 @@ bool FGreylineNetRulesSpec::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Take out of range rejected"), CanTakeLoot(false, 900.f, 600.f, 5));
 	TestFalse(TEXT("Dead take rejected"), CanTakeLoot(true, 300.f, 600.f, 5));
 
+	// 背包权威变更校验：死亡或 Uid 非法一律拒绝
+	TestTrue(TEXT("Bag mutate alive+uid ok"), CanMutateBagItem(false, true));
+	TestFalse(TEXT("Bag mutate dead rejected"), CanMutateBagItem(true, true));
+	TestFalse(TEXT("Bag mutate bad uid rejected"), CanMutateBagItem(false, false));
+
+	// ADS 上报钳制与服务端散布：开镜散布小于腰射，移动放大、蹲伏缩小、冲刺最大
+	TestEqual(TEXT("AdsAlpha clamp high"), ClampAdsAlpha(2.5f), 1.f);
+	TestEqual(TEXT("AdsAlpha clamp low"), ClampAdsAlpha(-1.f), 0.f);
+	const float HipSpread = ComputeShotSpreadDeg(2.0f, 0.2f, 0.f, 1.f, false, false, false);
+	const float AdsSpread = ComputeShotSpreadDeg(2.0f, 0.2f, 1.f, 1.f, false, false, false);
+	TestTrue(TEXT("ADS spread tighter than hip"), AdsSpread < HipSpread);
+	TestTrue(TEXT("Moving spread wider"), ComputeShotSpreadDeg(2.0f, 0.2f, 1.f, 1.f, true, false, false) > AdsSpread);
+	TestTrue(TEXT("Crouched spread tighter"), ComputeShotSpreadDeg(2.0f, 0.2f, 1.f, 1.f, false, true, false) < AdsSpread);
+	TestTrue(TEXT("Sprint spread widest"), ComputeShotSpreadDeg(2.0f, 0.2f, 0.f, 1.f, true, false, true) > HipSpread * 2.f);
+	TestEqual(TEXT("Overreported AdsAlpha clamped in spread"),
+		ComputeShotSpreadDeg(2.0f, 0.2f, 9.f, 1.f, false, false, false), AdsSpread);
+
 	// 开火射速服务端校验
 	TestTrue(TEXT("First shot always valid"), IsShotTimingValid(10.0, 0.0, 750.f));
 	TestFalse(TEXT("Too-fast shot rejected"), IsShotTimingValid(10.03, 10.0, 750.f));

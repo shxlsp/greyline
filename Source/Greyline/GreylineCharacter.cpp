@@ -9,6 +9,7 @@
 #include "GreylineGunsmith.h"
 #include "GreylineActivities.h"
 #include "GreylineApexVisual.h"
+#include "GreylineModeRules.h"
 
 #include "Camera/CameraComponent.h"
 #include "Components/CapsuleComponent.h"
@@ -505,6 +506,14 @@ FInventoryItem* AGreylineCharacter::FindBagItemMutable(const FString& UidStr, FB
 bool AGreylineCharacter::StartUseMedItemByUid(const FString& UidStr)
 {
 	if (bDead || bUsingMed) return false;
+	if (!HasAuthority())
+	{
+		// 客户端只发请求：服务端校验存活/Uid/药品类型后推进用药并结算，进度复制回拥有者
+		FGuid G;
+		if (!FGuid::Parse(UidStr, G)) return false;
+		ServerUseMedItem(UidStr);
+		return true;
+	}
 	FBagGrid* Bag = nullptr;
 	FInventoryItem* It = FindBagItemMutable(UidStr, Bag);
 	if (!It || !Bag || It->Kind != TEXT("Med")) return false;
@@ -555,6 +564,7 @@ bool AGreylineCharacter::UseQuickHeal()
 
 void AGreylineCharacter::FinishMedUse()
 {
+	if (!HasAuthority()) return; // 用药结算只在服务端
 	bUsingMed = false;
 	FBagGrid* Bag = nullptr;
 	FInventoryItem* It = FindBagItemMutable(UsingMedUid.ToString(), Bag);
@@ -596,6 +606,7 @@ void AGreylineCharacter::FinishMedUse()
 
 	It->Stack -= 1;
 	if (It->Stack <= 0) Bag->RemoveByUid(It->Uid);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] med use finished player=%s ref=%s health=%.1f"), *GetName(), *Ref, Health);
 }
 
 bool AGreylineCharacter::UseSelectedBagItem()
@@ -605,6 +616,13 @@ bool AGreylineCharacter::UseSelectedBagItem()
 
 bool AGreylineCharacter::MoveSelectedBagItemToSafe()
 {
+	if (!HasAuthority())
+	{
+		if (SelectedBagItemUidStr.IsEmpty()) return false;
+		ServerMoveBagItemToSafe(SelectedBagItemUidStr);
+		SelectedBagItemUidStr = TEXT("");
+		return true;
+	}
 	FGuid G;
 	if (!FGuid::Parse(SelectedBagItemUidStr, G)) return false;
 	for (FBagGrid* B : TArray<FBagGrid*>{ &MainBag, &RigBag })
@@ -630,6 +648,13 @@ bool AGreylineCharacter::MoveSelectedBagItemToSafe()
 
 bool AGreylineCharacter::MoveSelectedBagItemToMain()
 {
+	if (!HasAuthority())
+	{
+		if (SelectedBagItemUidStr.IsEmpty()) return false;
+		ServerMoveBagItemToMain(SelectedBagItemUidStr);
+		SelectedBagItemUidStr = TEXT("");
+		return true;
+	}
 	FGuid G;
 	if (!FGuid::Parse(SelectedBagItemUidStr, G)) return false;
 	FBagGrid* Src = nullptr;
@@ -1540,7 +1565,7 @@ void AGreylineCharacter::Tick(float DeltaTime)
 		else if (SearchTimer >= SearchingContainer->SearchTimeSec) FinishSearchContainer();
 	}
 
-	if (bUsingMed)
+	if (bUsingMed && HasAuthority())
 	{
 		MedUseElapsed += DeltaTime * (GetVelocity().Size2D() > 280.f ? 0.65f : 1.f);
 		if (MedUseElapsed >= MedUseDuration) FinishMedUse();
@@ -1942,6 +1967,9 @@ void AGreylineCharacter::GetLifetimeReplicatedProps(TArray<FLifetimeProperty>& O
 	DOREPLIFETIME_CONDITION(AGreylineCharacter, MainBag, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(AGreylineCharacter, RigBag, COND_OwnerOnly);
 	DOREPLIFETIME_CONDITION(AGreylineCharacter, SafeBag, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, bUsingMed, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, MedUseElapsed, COND_OwnerOnly);
+	DOREPLIFETIME_CONDITION(AGreylineCharacter, MedUseDuration, COND_OwnerOnly);
 }
 
 void AGreylineCharacter::OnRep_CurrentWeapon()
@@ -1955,10 +1983,10 @@ void AGreylineCharacter::OnRep_CurrentWeapon()
 	}
 }
 
-void AGreylineCharacter::ServerFireShot_Implementation(FVector Origin, FVector Direction)
+void AGreylineCharacter::ServerFireShot_Implementation(FVector Origin, FVector Direction, float AdsAlpha)
 {
 	if (bDead || !CurrentWeapon) return;
-	CurrentWeapon->ServerExecuteShot(this, Origin, Direction);
+	CurrentWeapon->ServerExecuteShot(this, Origin, Direction, AdsAlpha);
 }
 
 void AGreylineCharacter::ServerStartReload_Implementation()
@@ -2001,6 +2029,34 @@ void AGreylineCharacter::ServerDropBagItem_Implementation(const FString& UidStr)
 	DropSelectedBagItem();
 }
 
+void AGreylineCharacter::ServerUseMedItem_Implementation(const FString& UidStr)
+{
+	FGuid G;
+	if (!GreylineModeRules::CanMutateBagItem(bDead, FGuid::Parse(UidStr, G))) return;
+	const bool bStarted = StartUseMedItemByUid(UidStr);
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] use med player=%s started=%d health=%.1f"), *GetName(), bStarted ? 1 : 0, Health);
+}
+
+void AGreylineCharacter::ServerMoveBagItemToSafe_Implementation(const FString& UidStr)
+{
+	FGuid G;
+	if (!GreylineModeRules::CanMutateBagItem(bDead, FGuid::Parse(UidStr, G))) return;
+	SelectedBagItemUidStr = UidStr;
+	const bool bMoved = MoveSelectedBagItemToSafe();
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] move to safe player=%s moved=%d safeItems=%d mainItems=%d rigItems=%d"),
+		*GetName(), bMoved ? 1 : 0, SafeBag.Items.Num(), MainBag.Items.Num(), RigBag.Items.Num());
+}
+
+void AGreylineCharacter::ServerMoveBagItemToMain_Implementation(const FString& UidStr)
+{
+	FGuid G;
+	if (!GreylineModeRules::CanMutateBagItem(bDead, FGuid::Parse(UidStr, G))) return;
+	SelectedBagItemUidStr = UidStr;
+	const bool bMoved = MoveSelectedBagItemToMain();
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] move to main player=%s moved=%d safeItems=%d mainItems=%d rigItems=%d"),
+		*GetName(), bMoved ? 1 : 0, SafeBag.Items.Num(), MainBag.Items.Num(), RigBag.Items.Num());
+}
+
 void AGreylineCharacter::ServerActivateSwitch_Implementation(AGreylineSwitch* Switch)
 {
 	if (bDead || !Switch) return;
@@ -2036,6 +2092,17 @@ void AGreylineCharacter::ServerNetTestTeleport_Implementation(FVector Location)
 	if (!FParse::Param(FCommandLine::Get(), TEXT("GreylineNetSelfTest"))) return;
 	SetActorLocation(Location, false, nullptr, ETeleportType::TeleportPhysics);
 	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest teleport player=%s to=%s"), *GetName(), *Location.ToString());
+}
+
+void AGreylineCharacter::ServerNetTestGrantMed_Implementation()
+{
+	if (!FParse::Param(FCommandLine::Get(), TEXT("GreylineNetSelfTest"))) return;
+	FInventoryItem It;
+	if (GreylineData::MakeItemById(TEXT("I_MED_FIRSTAID"), It, 1))
+	{
+		const int32 Added = AddItemToBags(It, true);
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest grant med player=%s added=%d"), *GetName(), Added);
+	}
 }
 
 // 联机自动化验证序列：客户端以 -GreylineNetClientTest 启动时自动执行
@@ -2091,7 +2158,7 @@ void AGreylineCharacter::TickNetSelfTest(float DeltaTime)
 		{
 			FVector Origin = GetActorLocation() + FVector(0, 0, 64.f);
 			FVector Target = Other->GetActorLocation() + FVector(0, 0, 10.f);
-			ServerFireShot(Origin, (Target - Origin).GetSafeNormal());
+			ServerFireShot(Origin, (Target - Origin).GetSafeNormal(), 0.f);
 		}
 	}
 	if (NetSelfTestStep == 4 && T > 8.f)
@@ -2125,6 +2192,65 @@ void AGreylineCharacter::TickNetSelfTest(float DeltaTime)
 		NetSelfTestStep = 7;
 		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after loot bagItems=%d carriedValue=%lld"),
 			MainBag.Items.Num() + RigBag.Items.Num(), GetCarriedLootValue());
+		// 背包权威验证：移一件最小的非药品进安全箱（走正式 Server RPC），并请服务端发一包急救包供用药验证
+		const FInventoryItem* Smallest = nullptr;
+		for (FBagGrid* B : TArray<FBagGrid*>{ &MainBag, &RigBag })
+		{
+			for (const FInventoryItem& It : B->Items)
+			{
+				if (It.Kind == TEXT("Med") || It.Kind == TEXT("Ammo")) continue;
+				if (!Smallest || It.GridW * It.GridH < Smallest->GridW * Smallest->GridH) Smallest = &It;
+			}
+		}
+		if (Smallest)
+		{
+			SelectedBagItemUidStr = Smallest->Uid.ToString();
+			UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=move-safe ref=%s safeBefore=%d"), *Smallest->RefId, SafeBag.Items.Num());
+			MoveSelectedBagItemToSafe();
+		}
+		ServerNetTestGrantMed();
+	}
+	if (NetSelfTestStep == 7 && T > 13.f)
+	{
+		NetSelfTestStep = 8;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after move-safe health=%.1f safeItems=%d mainItems=%d rigItems=%d"),
+			Health, SafeBag.Items.Num(), MainBag.Items.Num(), RigBag.Items.Num());
+		// ADS 散布验证：以 AdsAlpha=1 上报开火，服务端日志应显示 ads=1.00 且散布为开镜值
+		if (AGreylineCharacter* Other = FindOtherPlayer())
+		{
+			FVector Origin = GetActorLocation() + FVector(0, 0, 64.f);
+			FVector Target = Other->GetActorLocation() + FVector(0, 0, 10.f);
+			UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=ads-fire otherHP=%.1f"), Other->GetHealth());
+			ServerFireShot(Origin, (Target - Origin).GetSafeNormal(), 1.f);
+		}
+	}
+	if (NetSelfTestStep == 8 && T > 15.5f)
+	{
+		NetSelfTestStep = 9;
+		AGreylineCharacter* Other = FindOtherPlayer();
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after ads fire otherHP=%.1f myHP=%.1f myAmmo=%d"),
+			Other ? Other->GetHealth() : -1.f, Health, CurrentWeapon ? CurrentWeapon->AmmoInMag : -1);
+		// 用药权威验证：被 ADS 射击打掉血后选中急救包用药，服务端推进并结算
+		for (FBagGrid* B : TArray<FBagGrid*>{ &RigBag, &MainBag })
+		{
+			bool bDone = false;
+			for (const FInventoryItem& It : B->Items)
+			{
+				if (It.Kind != TEXT("Med") || It.RefId == TEXT("ARMOR_PLATE")) continue;
+				SelectedBagItemUidStr = It.Uid.ToString();
+				UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest step=use-med ref=%s healthBefore=%.1f"), *It.RefId, Health);
+				UseSelectedBagItem();
+				bDone = true;
+				break;
+			}
+			if (bDone) break;
+		}
+	}
+	if (NetSelfTestStep == 9 && T > 21.f)
+	{
+		NetSelfTestStep = 10;
+		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest after med health=%.1f safeItems=%d usingMed=%d"),
+			Health, SafeBag.Items.Num(), bUsingMed ? 1 : 0);
 		for (TActorIterator<AGreylineExtractionPoint> It(GetWorld()); It; ++It)
 		{
 			if (It->Kind == TEXT("Regular") || It->Kind.IsEmpty())
@@ -2135,9 +2261,9 @@ void AGreylineCharacter::TickNetSelfTest(float DeltaTime)
 			}
 		}
 	}
-	if (NetSelfTestStep == 7 && T > 20.f)
+	if (NetSelfTestStep == 10 && T > 30.f)
 	{
-		NetSelfTestStep = 8;
+		NetSelfTestStep = 11;
 		UE_LOG(LogTemp, Display, TEXT("[GreylineNet] selftest done uiMode=%d health=%.1f loc=%s"),
 			UiMode, Health, *GetActorLocation().ToString());
 	}

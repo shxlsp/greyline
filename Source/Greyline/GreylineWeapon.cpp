@@ -757,17 +757,17 @@ void AGreylineWeapon::ExecuteSingleShot(AGreylineCharacter* OwnerChar)
 		FVector CamLoc, CamDir;
 		OwnerChar->GetAimViewPoint(CamLoc, CamDir);
 		AmmoInMag = FMath::Max(0, AmmoInMag - 1); // 本地预测，服务端复制值到达后校正
-		OwnerChar->ServerFireShot(CamLoc, CamDir);
+		OwnerChar->ServerFireShot(CamLoc, CamDir, ADSAlpha);
 		PlayShotPresentation(OwnerChar, false, false);
 		return;
 	}
 	FVector CamLoc, CamDir;
 	if (OwnerChar) OwnerChar->GetAimViewPoint(CamLoc, CamDir);
 	else { CamLoc = GetActorLocation(); CamDir = GetActorForwardVector(); }
-	ServerExecuteShot(OwnerChar, CamLoc, CamDir);
+	ServerExecuteShot(OwnerChar, CamLoc, CamDir, ADSAlpha);
 }
 
-bool AGreylineWeapon::ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVector& InOrigin, const FVector& InDirection)
+bool AGreylineWeapon::ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVector& InOrigin, const FVector& InDirection, float InAdsAlpha)
 {
 	if (!HasAuthority() || !OwnerChar || OwnerChar->IsDead()) return false;
 	if (bReloading) return false;
@@ -786,7 +786,7 @@ bool AGreylineWeapon::ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVe
 
 	// 校验客户端上报射线起点必须在射手头部附近，防隔墙/瞬移射线
 	FVector HeadLoc = OwnerChar->GetActorLocation() + FVector(0.f, 0.f, 64.f);
-	FVector CamLoc = (FVector::Dist(InOrigin, HeadLoc) <= 250.f) ? InOrigin : HeadLoc;
+	FVector CamLoc = (FVector::Dist(InOrigin, HeadLoc) <= 120.f) ? InOrigin : HeadLoc;
 	FVector CamDir = InDirection.GetSafeNormal();
 	if (CamDir.IsNearlyZero()) CamDir = OwnerChar->GetActorForwardVector();
 
@@ -796,11 +796,18 @@ bool AGreylineWeapon::ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVe
 	const float SpreadMult = bShotgun ? 1.8f : 1.f;
 
 	FGunfeelPreset Preset = GetActivePreset();
-	float BaseSpread = FMath::Lerp(Row.hip_spread_deg, Row.ads_spread_deg, ADSAlpha) * Preset.BloomMult;
-	if (bMovingFast) BaseSpread *= FMath::Lerp(1.45f, 1.15f, ADSAlpha);
-	if (bCrouched) BaseSpread *= 0.78f;
-	if (SprintAlpha > 0.2f) BaseSpread *= 2.2f;
+	// ADS 进度采信客户端上报但钳制 0-1；移动/蹲伏/冲刺一律服务端按角色速度与姿态推导
+	// （阈值与本地 SetMoveState 一致：>55cm/s 视为移动；>520cm/s 且未开镜视为冲刺/滑铲）
+	const float ServerAdsAlpha = GreylineModeRules::ClampAdsAlpha(InAdsAlpha >= 0.f ? InAdsAlpha : ADSAlpha);
+	const float ServerSpeed2D = OwnerChar->GetVelocity().Size2D();
+	const bool bServerMovingFast = ServerSpeed2D > 55.f;
+	const bool bServerCrouched = OwnerChar->IsCrouched();
+	const bool bServerSprinting = ServerSpeed2D > 520.f && ServerAdsAlpha < 0.5f;
+	float BaseSpread = GreylineModeRules::ComputeShotSpreadDeg(Row.hip_spread_deg, Row.ads_spread_deg,
+		ServerAdsAlpha, Preset.BloomMult, bServerMovingFast, bServerCrouched, bServerSprinting);
 	BaseSpread *= SpreadMult;
+	UE_LOG(LogTemp, Display, TEXT("[GreylineNet] server shot player=%s ads=%.2f spread=%.3f moving=%d crouched=%d sprinting=%d"),
+		*OwnerChar->GetName(), ServerAdsAlpha, BaseSpread, bServerMovingFast ? 1 : 0, bServerCrouched ? 1 : 0, bServerSprinting ? 1 : 0);
 	float TotalSpreadDeg = BaseSpread + CurrentBloomDeg;
 
 	FRotationMatrix FullMat(CamDir.Rotation());

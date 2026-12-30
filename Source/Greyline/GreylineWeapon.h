@@ -94,7 +94,8 @@ public:
 	// 本地入口：权威端直接结算；拥有者客户端只做预表现并经角色 Server RPC 请求服务端结算。
 	void ExecuteSingleShot(AGreylineCharacter* OwnerChar);
 	// 服务端射击结算：校验射速/弹匣后做弹道射线与伤害（PvP/PvE/靶子统一走这里）。
-	bool ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVector& Origin, const FVector& Direction);
+	// AdsAlpha 为客户端上报的开镜进度（服务端钳制 0-1）；移动/蹲伏/冲刺散布由服务端按角色状态推导
+	bool ServerExecuteShot(AGreylineCharacter* OwnerChar, const FVector& Origin, const FVector& Direction, float InAdsAlpha = -1.f);
 	// 本地预表现：后坐力/枪口火光/枪声/命中音（不改任何权威状态）
 	void PlayShotPresentation(AGreylineCharacter* OwnerChar, bool bHitTarget, bool bKilledTarget);
 	void ReleaseTrigger();

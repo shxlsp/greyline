@@ -510,6 +510,8 @@ void AGreylineExtractionPoint::Tick(float DeltaTime)
 		ChannelProgressByPlayer.Remove(Key);
 		if (!P || ExtractedPlayers.Contains(Key)) continue;
 		ExtractedPlayers.Add(Key);
+		// Paid 撤离扣费写服务端本地档案（Prof 为服务端 ProfileSubsystem）；
+		// 联机档案同步未做前保留此标注，公测前须改为按玩家账号结算，勿在客户端扣费。
 		if (Kind == TEXT("Paid") && Prof)
 		{
 			Prof->Credits -= FeeInRaid;

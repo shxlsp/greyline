@@ -48,6 +48,33 @@ namespace GreylineModeRules
 		return !bPlayerDead && StackInSlot > 0 && DistanceCm <= MaxDistanceCm;
 	}
 
+	// 背包权威变更（用药/移安全箱/移回主背包/丢弃）的服务端最小校验：
+	// 请求者存活且 Uid 合法才允许，物品归属与容量由服务端背包状态再判定。
+	inline bool CanMutateBagItem(bool bPlayerDead, bool bUidValid)
+	{
+		return !bPlayerDead && bUidValid;
+	}
+
+	// 客户端上报的开镜进度不可信，服务端钳制到 0-1（NaN 按腰射处理）
+	inline float ClampAdsAlpha(float InAdsAlpha)
+	{
+		if (!(InAdsAlpha >= 0.f)) return 0.f;
+		return FMath::Min(InAdsAlpha, 1.f);
+	}
+
+	// 服务端射击散布（度）：腰射/开镜插值后叠加移动、蹲伏、冲刺修正。
+	// bMovingFast/bCrouched/bSprinting 由服务端按角色速度与姿态推导，不采信客户端。
+	inline float ComputeShotSpreadDeg(float HipSpreadDeg, float AdsSpreadDeg, float InAdsAlpha, float BloomMult,
+		bool bMovingFast, bool bCrouched, bool bSprinting)
+	{
+		const float A = ClampAdsAlpha(InAdsAlpha);
+		float Spread = FMath::Lerp(HipSpreadDeg, AdsSpreadDeg, A) * BloomMult;
+		if (bMovingFast) Spread *= FMath::Lerp(1.45f, 1.15f, A);
+		if (bCrouched) Spread *= 0.78f;
+		if (bSprinting) Spread *= 2.2f;
+		return Spread;
+	}
+
 	// 开火频率的服务端校验：两次射击间隔不得小于武器射速对应的间隔（留 15% 容差吸收网络抖动）
 	inline bool IsShotTimingValid(double NowSec, double LastShotSec, float Rpm)
 	{
