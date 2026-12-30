@@ -1,0 +1,327 @@
+{
+ "materials": [
+  "ArmorWhite",
+  "ArmorGraphite",
+  "PaintOrange",
+  "FabricOlive",
+  "FabricBlack",
+  "Concrete",
+  "MetalDark",
+  "Rubber",
+  "DecalOperator",
+  "Sign",
+  "Hazard",
+  "VisorGlass",
+  "WindowGlass",
+  "LampWarm"
+ ],
+ "meshes": {
+  "SM_Op_AssaultV2_Undersuit": {
+   "bounds_cm": [
+    32.7,
+    78.6,
+    161.1
+   ],
+   "tris_lod0": 7240,
+   "slots": [
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Rubber",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "assigned": [
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Rubber",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "missing": []
+  },
+  "SM_Op_AssaultV2_Helmet": {
+   "bounds_cm": [
+    32.3,
+    28.2,
+    58.7
+   ],
+   "tris_lod0": 2436,
+   "slots": [
+    "MI_ArtV2_LampWarm_002",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_VisorGlass"
+   ],
+   "assigned": [
+    "MI_ArtV2_LampWarm_002",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_VisorGlass"
+   ],
+   "missing": []
+  },
+  "SM_Op_AssaultV2_ChestRig": {
+   "bounds_cm": [
+    36.1,
+    53.0,
+    66.5
+   ],
+   "tris_lod0": 1942,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_DecalOperator"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_DecalOperator"
+   ],
+   "missing": []
+  },
+  "SM_Op_AssaultV2_Pauldron": {
+   "bounds_cm": [
+    21.0,
+    66.2,
+    16.6
+   ],
+   "tris_lod0": 2852,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "missing": []
+  },
+  "SM_Op_AssaultV2_Forearm": {
+   "bounds_cm": [
+    18.0,
+    77.2,
+    29.5
+   ],
+   "tris_lod0": 2368,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_FabricBlack"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_FabricBlack"
+   ],
+   "missing": []
+  },
+  "SM_Op_AssaultV2_LegArmor": {
+   "bounds_cm": [
+    22.7,
+    49.5,
+    76.1
+   ],
+   "tris_lod0": 4280,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_FabricOlive"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_FabricOlive"
+   ],
+   "missing": []
+  },
+  "SM_Op_AssaultV2_Backpack": {
+   "bounds_cm": [
+    21.4,
+    47.8,
+    53.7
+   ],
+   "tris_lod0": 3412,
+   "slots": [
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_LampWarm_002"
+   ],
+   "assigned": [
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_LampWarm_002"
+   ],
+   "missing": []
+  },
+  "SM_POI_FloorV2": {
+   "bounds_cm": [
+    402.0,
+    402.0,
+    8.8
+   ],
+   "tris_lod0": 2412,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Rubber",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Rubber",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "missing": []
+  },
+  "SM_POI_WallV2": {
+   "bounds_cm": [
+    87.5,
+    412.0,
+    336.0
+   ],
+   "tris_lod0": 7178,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_Sign",
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_WindowGlass"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_Sign",
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_WindowGlass"
+   ],
+   "missing": []
+  },
+  "SM_POI_CanopyV2": {
+   "bounds_cm": [
+    245.1,
+    395.0,
+    306.3
+   ],
+   "tris_lod0": 3988,
+   "slots": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_LampWarm_002",
+    "MI_ArtV2_ArmorWhite"
+   ],
+   "assigned": [
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_LampWarm_002",
+    "MI_ArtV2_ArmorWhite"
+   ],
+   "missing": []
+  },
+  "SM_POI_BarrierV2": {
+   "bounds_cm": [
+    64.9,
+    224.0,
+    114.4
+   ],
+   "tris_lod0": 2112,
+   "slots": [
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Hazard",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "assigned": [
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Hazard",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_ArmorGraphite"
+   ],
+   "missing": []
+  },
+  "SM_POI_CrateV2": {
+   "bounds_cm": [
+    93.8,
+    119.3,
+    143.0
+   ],
+   "tris_lod0": 2204,
+   "slots": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_DecalOperator"
+   ],
+   "assigned": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_DecalOperator"
+   ],
+   "missing": []
+  },
+  "SM_POI_MastV2": {
+   "bounds_cm": [
+    57.5,
+    85.0,
+    429.5
+   ],
+   "tris_lod0": 2492,
+   "slots": [
+    "MI_ArtV2_LampWarm_002",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_Concrete"
+   ],
+   "assigned": [
+    "MI_ArtV2_LampWarm_002",
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_Concrete"
+   ],
+   "missing": []
+  }
+ },
+ "level": "/Game/Maps/L_ArtSampleV2",
+ "screenshot": "../../../../../../project/engine/worktrees/muse-art-sample/reports\\art_sample\\qa_v2\\ue_scene.png"
+}

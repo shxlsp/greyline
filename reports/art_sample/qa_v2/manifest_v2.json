@@ -1,0 +1,252 @@
+{
+ "pieces": {
+  "SM_Op_AssaultV2_Undersuit": {
+   "objects": 50,
+   "tris": 7240,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_Rubber"
+   ],
+   "bounds_m": [
+    0.327,
+    0.788,
+    1.611
+   ]
+  },
+  "SM_Op_AssaultV2_Helmet": {
+   "objects": 30,
+   "tris": 2436,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_LampWarm.002",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_VisorGlass"
+   ],
+   "bounds_m": [
+    0.324,
+    0.282,
+    0.587
+   ]
+  },
+  "SM_Op_AssaultV2_ChestRig": {
+   "objects": 56,
+   "tris": 1958,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_DecalOperator",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.361,
+    0.53,
+    0.665
+   ]
+  },
+  "SM_Op_AssaultV2_Pauldron": {
+   "objects": 13,
+   "tris": 2852,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.21,
+    0.663,
+    0.167
+   ]
+  },
+  "SM_Op_AssaultV2_Forearm": {
+   "objects": 18,
+   "tris": 2368,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.181,
+    0.772,
+    0.296
+   ]
+  },
+  "SM_Op_AssaultV2_LegArmor": {
+   "objects": 48,
+   "tris": 4280,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.227,
+    0.495,
+    0.762
+   ]
+  },
+  "SM_Op_AssaultV2_Backpack": {
+   "objects": 29,
+   "tris": 3412,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_FabricBlack",
+    "MI_ArtV2_FabricOlive",
+    "MI_ArtV2_LampWarm.002",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.214,
+    0.478,
+    0.537
+   ]
+  },
+  "SM_POI_FloorV2": {
+   "objects": 81,
+   "tris": 2412,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_Rubber"
+   ],
+   "bounds_m": [
+    4.02,
+    4.02,
+    0.088
+   ]
+  },
+  "SM_POI_WallV2": {
+   "objects": 140,
+   "tris": 7178,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange",
+    "MI_ArtV2_Sign",
+    "MI_ArtV2_WindowGlass"
+   ],
+   "bounds_m": [
+    0.875,
+    4.12,
+    3.36
+   ]
+  },
+  "SM_POI_CanopyV2": {
+   "objects": 53,
+   "tris": 3988,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_LampWarm.002",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    2.452,
+    3.95,
+    3.063
+   ]
+  },
+  "SM_POI_BarrierV2": {
+   "objects": 27,
+   "tris": 2112,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_Hazard",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.661,
+    2.24,
+    1.144
+   ]
+  },
+  "SM_POI_CrateV2": {
+   "objects": 52,
+   "tris": 2204,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_ArmorWhite",
+    "MI_ArtV2_DecalOperator",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.938,
+    1.193,
+    1.43
+   ]
+  },
+  "SM_POI_MastV2": {
+   "objects": 33,
+   "tris": 2492,
+   "materials": [
+    "MI_ArtV2_ArmorGraphite",
+    "MI_ArtV2_Concrete",
+    "MI_ArtV2_LampWarm.002",
+    "MI_ArtV2_MetalDark",
+    "MI_ArtV2_PaintOrange"
+   ],
+   "bounds_m": [
+    0.578,
+    0.85,
+    4.295
+   ]
+  }
+ },
+ "textures": [
+  "T_ArmorGraphite_AO.jpg",
+  "T_ArmorGraphite_Base.jpg",
+  "T_ArmorGraphite_Normal.png",
+  "T_ArmorGraphite_Rough.jpg",
+  "T_ArmorWhite_AO.jpg",
+  "T_ArmorWhite_Base.jpg",
+  "T_ArmorWhite_Normal.png",
+  "T_ArmorWhite_Rough.jpg",
+  "T_Concrete_AO.jpg",
+  "T_Concrete_Base.jpg",
+  "T_Concrete_Normal.png",
+  "T_Concrete_Rough.jpg",
+  "T_DecalOperator_Base.jpg",
+  "T_FabricBlack_AO.jpg",
+  "T_FabricBlack_Base.jpg",
+  "T_FabricBlack_Normal.png",
+  "T_FabricBlack_Rough.jpg",
+  "T_FabricOlive_AO.jpg",
+  "T_FabricOlive_Base.jpg",
+  "T_FabricOlive_Normal.png",
+  "T_FabricOlive_Rough.jpg",
+  "T_HazardBand_Base.jpg",
+  "T_MetalDark_AO.jpg",
+  "T_MetalDark_Base.jpg",
+  "T_MetalDark_Normal.png",
+  "T_MetalDark_Rough.jpg",
+  "T_PaintOrange_AO.jpg",
+  "T_PaintOrange_Base.jpg",
+  "T_PaintOrange_Normal.png",
+  "T_PaintOrange_Rough.jpg",
+  "T_Rubber_AO.jpg",
+  "T_Rubber_Base.jpg",
+  "T_Rubber_Normal.png",
+  "T_Rubber_Rough.jpg",
+  "T_SignCheckpoint_Base.jpg"
+ ]
+}

@@ -1,8 +1,8 @@
-# Greyline 美术管线规范 v1（2026-12-30）
+# Greyline 美术管线规范 v2（2026-12-30）
 
 > 目标：AAA 游戏设计标准。参考 Apex 的**形体语言与材质体系**（原创实现，不抄素材/造型）；
 > 枪械与场景保持三角洲式写实军事打底。Joshua 定版：Blender 建模，现地图/人物模型推翻重做，
-> 先样板过闸再铺量。本文为样板 v1 的执行规范，Aubrey 侧 Apex 参考拆解出来后在此合并修订。
+> 先样板过闸再铺量。细节/材质验收线以 `docs/apex_art_standard_v2.md`（Aubrey 的 Muse 产出）为准，本文管流程/预算/命名，冲突处按 v2 标准。v1 样板未过 Joshua 视觉闸（细节太少、材质难看），v2 起禁止纯色块样板。
 
 ## 1. 环境与工具链
 
@@ -11,8 +11,8 @@
 | 建模 | Blender 5.2.6 LTS（`C:\Program Files\Blender Foundation\Blender 5.2\blender.exe`，不在 PATH，用全路径） |
 | 引擎 | Unreal Engine 5.9，Windows PC，RTX 4060 8GB / 1080p ≥60 FPS 为性能基线 |
 | 通用库 | `tools/blender/apex_lib.py`（倒角+加权法线、截面放样、Socket、UE 导出）、`tools/blender/qa_turntable.py`（影棚 QA 渲染） |
-| 样板脚本 | `tools/blender/art_sample_v1.py`（可重跑，产物见 §8） |
-| UE 导入 | `tools/ue_import_art_sample.py`（编辑器 Python / commandlet，经 `tools/invoke_ue.ps1` 启动） |
+| 样板脚本 | `tools/blender/art_sample_v2.py`（可重跑，含程序化 PBR 贴图生成，产物见 §8） |
+| UE 导入 | `tools/ue_import_art_sample_v2.py`（导入贴图+建 M_ArtV2_* 材质+网格+场景，经 `tools/invoke_ue.ps1` 启动） |
 | 版本管理 | Git LFS：`.blend/.fbx/.uasset/.umap` 入 LFS，`.uasset/.umap` lockable，改前占锁 |
 | 第三方资产 | 入库前登记 `asset-ledger/asset_ledger.csv`；自研程序化资产在报告中注明脚本来源 |
 
@@ -38,7 +38,7 @@
   （样板实测：Canopy4m 包围盒 4.20×2.34m、Wall4m 4.04m 宽，均属此类），但不得侵入相邻模块
   对接面与通行净空（门洞 2.1m 高、通道宽以关卡设计为准）。验收量对接面与净空，不以包围盒判违规；
   独立摆放件（掩体、补给箱等）不受网格约束，只守比例基准。
-- **面数预算**（三角面，LOD0）：干员单件 ≤3.5k、整套 ≤15k；POI 单模块 ≤8k；单 POI 装配 ≤60k。
+- **面数预算**（三角面，LOD0）：干员整套 ≤30k（v2 细节层上调，单件以整套为准）；POI 单模块 ≤8k；单 POI 装配 ≤60k；单件材质槽 ≤6。
   超预算先减倒角段数/圆柱分段，不许靠贴图掩盖形体问题。
 - **拓扑**：硬表面以四边面+倒角为主；布尔后清理孤立顶点；合并前 apply 全部修改器。
 - **UV**：样板阶段 Smart UV Project（66°）+ TrimSheet 功能带；正式资产需手工 UV、纹素密度统一
@@ -95,8 +95,14 @@
   新样板须在轮廓、色块、细节密度三项均明显优于旧件才算过闸。
 - **流程**：分支提交、互相 review（符合需求 / 不过度设计）、Joshua 最终验收后才批量铺量。
 
-## 8. 样板 v1 清单（feat/art-sample）
+## 8. 样板 v2 清单（feat/art-sample，待 Joshua 过闸）
 
-干员套件「灰潮突击手」：Helmet / Chest / Pauldron / Forearm / Thigh / Shin（Socket 刚性件）。
-POI「灰区检查站」：Wall4m（带窗）/ Canopy4m / Barrier / SupplyCrate_L / LightMast / FloorPlate2m。
-产物与验证结果见 `reports/art_sample/art_sample_v1_report.md`。
+干员「灰潮突击手 v2」：Undersuit（软质织物）/ Helmet / ChestRig / Pauldron / Forearm /
+LegArmor / Backpack，面板分缝+紧固件（间距 8–15cm）+贴花+掉漆磨损，整套 ≤30k 三角面。
+POI「灰区检查站 v2」：Floor / Wall（混凝土+窗洞+百叶+管道+标识）/ Canopy / Barrier /
+Crate / Mast，真实材质与结构细节。
+贴图：8 套程序化 PBR（Base/Rough/Normal/AO，2048²，Rubber 1024²）+ 贴花/标识/警示带，
+入 `ArtGen/Textures/ArtSampleV2/` 走 LFS；Roughness 禁单一值，单色连续区 <15%。
+密度自检：QA 图含 45°/正面/侧面/背面 + 1m 近景，POI 含 10m/3m/1m 三档，
+按 apex_art_standard_v2 §2 逐项打勾；UE 场景截图 + 数值校验 + 双人 review 后交 Joshua 过闸，
+过闸前不合并、不铺量。产物与验证见 `reports/art_sample/art_sample_v2_report.md`。
