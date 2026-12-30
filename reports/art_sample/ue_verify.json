@@ -1,0 +1,250 @@
+{
+ "SM_Op_Greyline_Helmet": {
+  "bounds_cm": [
+   29.8,
+   26.6,
+   29.9
+  ],
+  "tris_lod0": 3038,
+  "slots": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan",
+   "MI_Art_Orange"
+  ],
+  "assigned": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan",
+   "MI_Art_Orange"
+  ]
+ },
+ "SM_Op_Greyline_Chest": {
+  "bounds_cm": [
+   50.1,
+   39.5,
+   79.0
+  ],
+  "tris_lod0": 3048,
+  "slots": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Orange",
+   "MI_Art_Fabric",
+   "MI_Art_Steel"
+  ],
+  "assigned": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Orange",
+   "MI_Art_Fabric",
+   "MI_Art_Steel"
+  ]
+ },
+ "SM_Op_Greyline_Pauldron": {
+  "bounds_cm": [
+   20.0,
+   18.3,
+   18.7
+  ],
+  "tris_lod0": 764,
+  "slots": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Orange",
+   "MI_Art_Steel"
+  ],
+  "assigned": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Orange",
+   "MI_Art_Steel"
+  ]
+ },
+ "SM_Op_Greyline_Forearm": {
+  "bounds_cm": [
+   13.8,
+   10.5,
+   27.3
+  ],
+  "tris_lod0": 764,
+  "slots": [
+   "MI_Art_Fabric",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan"
+  ],
+  "assigned": [
+   "MI_Art_Fabric",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_Op_Greyline_Thigh": {
+  "bounds_cm": [
+   20.3,
+   22.8,
+   34.8
+  ],
+  "tris_lod0": 540,
+  "slots": [
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Fabric"
+  ],
+  "assigned": [
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Fabric"
+  ]
+ },
+ "SM_Op_Greyline_Shin": {
+  "bounds_cm": [
+   22.5,
+   14.0,
+   43.6
+  ],
+  "tris_lod0": 432,
+  "slots": [
+   "MI_Art_Graphite",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Fabric"
+  ],
+  "assigned": [
+   "MI_Art_Graphite",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Fabric"
+  ]
+ },
+ "SM_POI_Checkpoint_Wall4m": {
+  "bounds_cm": [
+   404.0,
+   50.0,
+   421.0
+  ],
+  "tris_lod0": 1944,
+  "slots": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan",
+   "MI_Art_Orange",
+   "MI_Art_Steel"
+  ],
+  "assigned": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan",
+   "MI_Art_Orange",
+   "MI_Art_Steel"
+  ]
+ },
+ "SM_POI_Checkpoint_Canopy4m": {
+  "bounds_cm": [
+   420.0,
+   234.2,
+   353.5
+  ],
+  "tris_lod0": 1080,
+  "slots": [
+   "MI_Art_Graphite",
+   "MI_Art_Steel",
+   "MI_Art_Orange",
+   "MI_Art_Porcelain",
+   "MI_Art_VisorCyan"
+  ],
+  "assigned": [
+   "MI_Art_Graphite",
+   "MI_Art_Steel",
+   "MI_Art_Orange",
+   "MI_Art_Porcelain",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_POI_Checkpoint_Barrier": {
+  "bounds_cm": [
+   260.0,
+   82.4,
+   112.5
+  ],
+  "tris_lod0": 1020,
+  "slots": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Hazard",
+   "MI_Art_VisorCyan"
+  ],
+  "assigned": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Hazard",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_POI_SupplyCrate_L": {
+  "bounds_cm": [
+   120.0,
+   86.0,
+   91.5
+  ],
+  "tris_lod0": 972,
+  "slots": [
+   "MI_Art_Graphite",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Steel",
+   "MI_Art_VisorCyan"
+  ],
+  "assigned": [
+   "MI_Art_Graphite",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Steel",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_POI_LightMast": {
+  "bounds_cm": [
+   76.0,
+   48.0,
+   507.3
+  ],
+  "tris_lod0": 1096,
+  "slots": [
+   "MI_Art_Steel",
+   "MI_Art_Graphite",
+   "MI_Art_LampWarm",
+   "MI_Art_Orange",
+   "MI_Art_Porcelain"
+  ],
+  "assigned": [
+   "MI_Art_Steel",
+   "MI_Art_Graphite",
+   "MI_Art_LampWarm",
+   "MI_Art_Orange",
+   "MI_Art_Porcelain"
+  ]
+ },
+ "SM_POI_FloorPlate2m": {
+  "bounds_cm": [
+   200.0,
+   200.0,
+   12.4
+  ],
+  "tris_lod0": 1080,
+  "slots": [
+   "MI_Art_Graphite",
+   "MI_Art_Steel",
+   "MI_Art_Hazard"
+  ],
+  "assigned": [
+   "MI_Art_Graphite",
+   "MI_Art_Steel",
+   "MI_Art_Hazard"
+  ]
+ }
+}

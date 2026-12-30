@@ -1,0 +1,175 @@
+{
+ "SM_Op_Greyline_Helmet": {
+  "tris": 3038,
+  "dims_m": [
+   0.298,
+   0.266,
+   0.299
+  ],
+  "materials": [
+   "MI_Art_Porcelain",
+   null,
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan",
+   "MI_Art_Orange"
+  ]
+ },
+ "SM_Op_Greyline_Chest": {
+  "tris": 3048,
+  "dims_m": [
+   0.501,
+   0.395,
+   0.79
+  ],
+  "materials": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Orange",
+   "MI_Art_Fabric",
+   "MI_Art_Steel"
+  ]
+ },
+ "SM_Op_Greyline_Pauldron": {
+  "tris": 764,
+  "dims_m": [
+   0.2,
+   0.183,
+   0.187
+  ],
+  "materials": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Orange",
+   "MI_Art_Steel"
+  ]
+ },
+ "SM_Op_Greyline_Forearm": {
+  "tris": 764,
+  "dims_m": [
+   0.138,
+   0.105,
+   0.273
+  ],
+  "materials": [
+   "MI_Art_Fabric",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_Op_Greyline_Thigh": {
+  "tris": 540,
+  "dims_m": [
+   0.203,
+   0.227,
+   0.348
+  ],
+  "materials": [
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Fabric"
+  ]
+ },
+ "SM_Op_Greyline_Shin": {
+  "tris": 432,
+  "dims_m": [
+   0.225,
+   0.14,
+   0.436
+  ],
+  "materials": [
+   "MI_Art_Graphite",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Fabric"
+  ]
+ },
+ "SM_POI_Checkpoint_Wall4m": {
+  "tris": 1944,
+  "dims_m": [
+   4.04,
+   0.5,
+   4.21
+  ],
+  "materials": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_VisorCyan",
+   "MI_Art_Orange",
+   "MI_Art_Steel"
+  ]
+ },
+ "SM_POI_Checkpoint_Canopy4m": {
+  "tris": 1080,
+  "dims_m": [
+   4.2,
+   2.342,
+   3.535
+  ],
+  "materials": [
+   "MI_Art_Graphite",
+   "MI_Art_Steel",
+   "MI_Art_Orange",
+   "MI_Art_Porcelain",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_POI_Checkpoint_Barrier": {
+  "tris": 1020,
+  "dims_m": [
+   2.6,
+   0.824,
+   1.125
+  ],
+  "materials": [
+   "MI_Art_Porcelain",
+   "MI_Art_Graphite",
+   "MI_Art_Hazard",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_POI_SupplyCrate_L": {
+  "tris": 972,
+  "dims_m": [
+   1.2,
+   0.86,
+   0.915
+  ],
+  "materials": [
+   "MI_Art_Graphite",
+   "MI_Art_Porcelain",
+   "MI_Art_Orange",
+   "MI_Art_Steel",
+   "MI_Art_VisorCyan"
+  ]
+ },
+ "SM_POI_LightMast": {
+  "tris": 1096,
+  "dims_m": [
+   0.76,
+   0.48,
+   5.073
+  ],
+  "materials": [
+   "MI_Art_Steel",
+   "MI_Art_Graphite",
+   "MI_Art_LampWarm",
+   "MI_Art_Orange",
+   "MI_Art_Porcelain"
+  ]
+ },
+ "SM_POI_FloorPlate2m": {
+  "tris": 1080,
+  "dims_m": [
+   2.0,
+   2.0,
+   0.124
+  ],
+  "materials": [
+   "MI_Art_Graphite",
+   "MI_Art_Steel",
+   "MI_Art_Hazard"
+  ]
+ }
+}
