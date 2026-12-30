@@ -1,21 +1,32 @@
 # Greyline — 代号《灰区撤离》
 
-一款只做“搜打撤”的 Windows PC 第一人称战术撤离射击游戏（原型代号，非最终商业名称）。
+一款 Windows PC 第一人称搜打撤（Extraction Shooter）游戏：**《三角洲行动》搜打撤玩法 × 《Apex 英雄》机动性与 UI 设计**，2064 年“灰潮”世界观，联机 PvPvE（初期 2–5 人朋友局，终局公网服务器 30–60 人对局，独立服务器权威）。原型代号，非最终商业名称。
 
-## 当前状态（2026-12-25）
-- 已完成：引擎/建模/AI 工具链深度调研、本机编译与硬件盘点、独立 Git + LFS 目录初始化、AI 执行用全套详细技术设计书、首版数值 CSV 与校验/经济模拟脚本。
-- 尚未执行（等你确认后做）：下载安装 Unreal Engine 5.9 与 Blender 5.2 LTS、生成正式 `Greyline.uproject`、安装第三方枪械/场景包。
+## 当前状态（2026-12-30）
+
+- Unreal Engine 5.9 工程已建立并可运行：`Greyline.uproject`、C++ 源码（`Source/Greyline/`，约 46 个代码文件）、主图/靶场/样板间、桌面测试台（`tester/GreylineTester.exe`）齐全。
+- 二期大版本已完成并验收：21 把枪、33 个配件、6 名干员、5 类撤离、空投/加密破译/门禁钥匙房/机密与绝密难度/特勤处/14 种大红；四类测试（数据校验、C++ 核心、冒烟、全流程闭环）通过记录见 `验收与使用说明.md` 与 `reports/`。
+- 设计目标已于 2026-12-30 定版（联机 PvPvE、北极星、世界观收敛、通用资源原则、Blender 建模与 3A 美术标准），以 `docs/ai/00_MASTER_PLAN.md` 顶部的定版修订为准；`docs/production_plan/` 为上一代生产计划，其中“纯单机”口径已作废。
+- 下一阶段：联机地基（独立服务器权威最小闭环）与核心系统通用化改造，任务拆分与进度见规划看板。
 
 ## 人看的入口
+
+- **验收与使用说明**：`验收与使用说明.md`（桌面图标、测试台用法、内容清单）
 - **顶层方案与概念扫盲**：`docs/01-给好省的顶层方案.md`
 
-## AI 看的入口
-- 本项目由**豆包 Work 全权自主开发**（不使用 Claude Code）。AI 代理先读根目录 `AGENTS.md`，再读 `docs/ai/` 下对应专项文档。
-- 数值唯一真源在 `data/*.csv`。运行 `python tools/validate_data.py` 与 `python tools/economy_sim.py` 自检。
+## 开发入口
+
+- AI 代理先读根目录 `AGENTS.md`（本机环境硬约束），再读 `docs/ai/00_MASTER_PLAN.md`（含 2026-12-30 定版修订）与对应专项文档。
+- 数值唯一真源在 `data/*.csv`（14 张表）。运行 `python tools/validate_data.py` 与 `python tools/economy_sim.py` 自检。
+- 协作方式：规划看板拆任务、git worktree 各自开发、合并前互相 review；代码标准为符合需求、不过度设计。
 
 ## 目录约定
-- `Source/`、`Content/`、`Plugins/`：正式 UE 工程创建后生成（目前尚未生成）。
+
+- `Source/`、`Content/`、`Config/`：UE 5.9 工程本体（C++ 逻辑优先、薄蓝图壳）。
 - `data/`：纯文本 CSV 数值表（进 Git 普通跟踪，方便 diff）。
+- `docs/`：设计文档（`ai/` 专项、`production_plan/` 上一代生产计划、`phase2_contract.md` 二期契约）。
 - `tools/`：Python / PowerShell 工具脚本（数据校验、经济模拟、导入 UE、资产批处理、预检）。
+- `tester/`：桌面测试台源码与程序。
 - `asset-ledger/`：所有第三方素材来源、许可、NoAI 标签台账。
 - `reports/`：各里程碑验收报告、性能数据与截图索引。
+- 二进制资产（`.uasset`/`.umap`/贴图/音频/模型源文件）走 Git LFS，规则见 `.gitattributes`；UE 生成目录（`Binaries/`、`Intermediate/`、`Saved/`、`DerivedDataCache/`）不入库。
